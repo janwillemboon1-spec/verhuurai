@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BoniAvatar } from "@/components/BoniAvatar";
+import { TOOLS_CONFIG } from "@/lib/tools-config";
 
 export default function ListingOptimizerProPage() {
   return (
@@ -147,6 +148,14 @@ export default function ListingOptimizerProPage() {
                 👁️ Bekijk een voorbeeldrapport
               </Link>
             </div>
+            {TOOLS_CONFIG.invoer.zelfInvullen && (
+              <p className="text-sm text-text-secondary text-center mt-4">
+                Geen Airbnb-link, of staat je woning op Booking.com of een eigen site?{" "}
+                <Link href="/listing-optimizer" className="text-accent font-semibold hover:underline">
+                  Gebruik de Listing Optimizer: je vult zelf in of uploadt screenshots →
+                </Link>
+              </p>
+            )}
           </div>
         </div>
       </section>

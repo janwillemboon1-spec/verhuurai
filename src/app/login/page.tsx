@@ -49,7 +49,9 @@ export default function LoginPage() {
       setFout(`Ongeldige code: ${error.message}`);
       setLaden(false);
     } else {
-      router.replace("/dashboard");
+      // Terug naar de pagina waar je vandaan kwam (alleen interne paden)
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next && /^\/(?![\/\\])/.test(next) && !next.includes("\\") ? next : "/dashboard");
     }
   };
 

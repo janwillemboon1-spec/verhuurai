@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.hostboni.com";
 
     // Community bypass: leden gebruiken gratis
-    if (community_token && verifieerCommunityToken(community_token)) {
+    if (community_token && (await verifieerCommunityToken(community_token))) {
       await admin
         .from("foto_sessies")
         .update({ status: "betaald" })

@@ -2,15 +2,17 @@ export function buildReviewRapportPrompt(
   airbnbUrl: string,
   frequentie: string,
   periodeOmschrijving: string,
-  taal: string = "nl"
+  taal: string = "nl",
+  kanaal: string = "Airbnb"
 ): string {
   const isEn = taal === "en";
+  // Bij Airbnb (standaard) blijft de prompt woord voor woord gelijk aan voorheen.
 
   if (isEn) {
     return `IMPORTANT: Write the ENTIRE report in English. Every single word must be in English.
 
 You are Boni, a friendly and direct Airbnb optimisation expert.
-Analyse the reviews of an Airbnb listing and provide a clear, actionable report.
+Analyse the reviews of an ${kanaal} listing and provide a clear, actionable report.
 Address the host as "you". Be direct and concrete. No vagueness.
 
 LISTING URL: ${airbnbUrl}
@@ -61,7 +63,7 @@ Generate your response as VALID JSON without markdown code blocks:
   }
 
   return `Je bent Boni, een vriendelijke en directe Airbnb-optimalisatie expert.
-Je analyseert de reviews van een Airbnb-advertentie en geeft een helder, bruikbaar rapport.
+Je analyseert de reviews van een ${kanaal}-advertentie en geeft een helder, bruikbaar rapport.
 Spreek de host aan met "je/jij". Wees direct en concreet. Geen vaagheden.
 
 ADVERTENTIE URL: ${airbnbUrl}

@@ -1,4 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { LID_KOLOMMEN, type LidRij } from "@/lib/leden";
+import { maakSyncPlan } from "@/lib/sync-plan";
 
 const AC_BASE = "https://boonvakantieverhuur.api-us1.com/api/3";
 const TAGS_GEZOCHT = ["Founding member", "Member"];
@@ -31,9 +33,39 @@ async function haalContactenMetTag(tagId: string): Promise<string[]> {
   return emails;
 }
 
-export async function syncCommunityLeden(): Promise<{ gesynchroniseerd: number }> {
+async function haalAlleLeden(admin: ReturnType<typeof createAdminClient>): Promise<LidRij[]> {
+  const rijen: LidRij[] = [];
+  for (let van = 0; ; van += 1000) {
+    const { data, error } = await admin
+      .from("community_leden")
+      .select(LID_KOLOMMEN)
+      .range(van, van + 999);
+    if (error) throw error;
+    rijen.push(...((data as LidRij[]) || []));
+    if (!data || data.length < 1000) break;
+  }
+  return rijen;
+}
+
+function inStukken<T>(lijst: T[], grootte = 200): T[][] {
+  const stukken: T[][] = [];
+  for (let i = 0; i < lijst.length; i += grootte) stukken.push(lijst.slice(i, i + grootte));
+  return stukken;
+}
+
+export interface SyncResultaat {
+  gesynchroniseerd: number;
+  uitgezet: number;
+  weerAangezet: number;
+  waarschuwing: string | null;
+}
+
+export async function syncCommunityLeden(): Promise<SyncResultaat> {
+  // Als ActiveCampaign faalt, gooit dit een fout en verandert er niets.
   const tagIds = await haalTagIds();
-  if (tagIds.length === 0) return { gesynchroniseerd: 0 };
+  if (tagIds.length === 0) {
+    return { gesynchroniseerd: 0, uitgezet: 0, weerAangezet: 0, waarschuwing: "Geen ledentags gevonden in MailBlue" };
+  }
 
   const emailMap: Record<string, string> = {};
   for (const { id, naam } of tagIds) {
@@ -43,20 +75,47 @@ export async function syncCommunityLeden(): Promise<{ gesynchroniseerd: number }
     }
   }
 
-  const upsertData = Object.entries(emailMap).map(([email, tag]) => ({
-    email,
-    tag,
-    bron: "mailblue",
-    gesynchroniseerd_op: new Date().toISOString(),
-  }));
-
-  if (upsertData.length === 0) return { gesynchroniseerd: 0 };
-
   const admin = createAdminClient();
-  const { error } = await admin
-    .from("community_leden")
-    .upsert(upsertData, { onConflict: "email" });
+  const nu = new Date().toISOString();
+  const bestaand = await haalAlleLeden(admin);
+  const plan = maakSyncPlan(bestaand, emailMap, tagIds.length === TAGS_GEZOCHT.length, nu);
 
-  if (error) throw error;
-  return { gesynchroniseerd: upsertData.length };
+  // Zelfde kolommen als altijd, zodat andere velden (verloopt_op, toegang_uit_op) niet overschreven worden.
+  for (const stuk of inStukken(plan.upserts, 500)) {
+    const { error } = await admin.from("community_leden").upsert(stuk, { onConflict: "email" });
+    if (error) throw error;
+  }
+
+  for (const stuk of inStukken(plan.handmatigNaarMailblue)) {
+    const { error } = await admin.from("community_leden").update({ verloopt_op: null }).in("email", stuk);
+    if (error) throw error;
+  }
+
+  for (const stuk of inStukken(plan.aanzetten)) {
+    const { error } = await admin
+      .from("community_leden")
+      .update({ toegang_uit_op: null, toegang_uit_reden: null })
+      .in("email", stuk);
+    if (error) throw error;
+  }
+
+  // Niets verwijderen: alleen toegang uitzetten.
+  for (const stuk of inStukken(plan.uitzetten)) {
+    const { error } = await admin
+      .from("community_leden")
+      .update({ toegang_uit_op: nu, toegang_uit_reden: "tag_weg" })
+      .in("email", stuk);
+    if (error) throw error;
+  }
+
+  if (plan.uitzettenOvergeslagen) {
+    console.warn("[Community sync] Uitzetten overgeslagen:", plan.uitzettenOvergeslagen);
+  }
+
+  return {
+    gesynchroniseerd: plan.upserts.length,
+    uitgezet: plan.uitzetten.length,
+    weerAangezet: plan.aanzetten.length,
+    waarschuwing: plan.uitzettenOvergeslagen,
+  };
 }

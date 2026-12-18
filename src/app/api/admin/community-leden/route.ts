@@ -53,6 +53,30 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true });
 }
 
+// Toegang tijdelijk uit- of weer aanzetten zonder iets te verwijderen.
+// 'pauzeer' blijft staan tot hier 'hervat' wordt gekozen; de sync zet een pauze niet terug.
+export async function PATCH(request: Request) {
+  if (!await checkAdmin()) return NextResponse.json({ error: "Niet geautoriseerd" }, { status: 401 });
+
+  const { email, actie } = await request.json();
+  if (!email || !["pauzeer", "hervat"].includes(actie)) {
+    return NextResponse.json({ error: "email en actie (pauzeer/hervat) verplicht" }, { status: 400 });
+  }
+
+  const wijziging = actie === "pauzeer"
+    ? { toegang_uit_op: new Date().toISOString(), toegang_uit_reden: "gepauzeerd" }
+    : { toegang_uit_op: null, toegang_uit_reden: null };
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("community_leden")
+    .update(wijziging)
+    .eq("email", email.toLowerCase().trim());
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ ok: true });
+}
+
 export async function DELETE(request: Request) {
   if (!await checkAdmin()) return NextResponse.json({ error: "Niet geautoriseerd" }, { status: 401 });
 

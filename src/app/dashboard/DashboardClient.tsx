@@ -15,7 +15,9 @@ interface Rapport {
 
 interface Abonnement {
   id: string;
-  airbnb_url: string;
+  airbnb_url: string | null;
+  invoer?: string | null;
+  kanaal?: string | null;
   listing_naam: string | null;
   frequentie: string;
   billing_interval: string;
@@ -349,13 +351,16 @@ export default function DashboardClient({
                             </button>
                             {wijzigMenu === abo.id && (
                               <div className="absolute right-0 top-full mt-1 bg-surface border border-border rounded-xl shadow-lg z-20 min-w-[200px] overflow-hidden">
-                                <Link
-                                  href={`/host-performance/abonneren/${abo.id}`}
-                                  onClick={() => setWijzigMenu(null)}
-                                  className="flex items-center gap-2 px-4 py-3 text-sm text-primary hover:bg-background transition-colors"
-                                >
-                                  ⚙️ Abonnement aanpassen
-                                </Link>
+                                {/* Zelf aangeleverde reviews kunnen niet automatisch herhaald worden */}
+                                {abo.invoer !== "handmatig" && (
+                                  <Link
+                                    href={`/host-performance/abonneren/${abo.id}`}
+                                    onClick={() => setWijzigMenu(null)}
+                                    className="flex items-center gap-2 px-4 py-3 text-sm text-primary hover:bg-background transition-colors"
+                                  >
+                                    ⚙️ Abonnement aanpassen
+                                  </Link>
+                                )}
                                 <button
                                   onClick={() => beeindigAbonnement(abo.id)}
                                   className="flex items-center gap-2 px-4 py-3 text-sm text-danger hover:bg-danger/5 transition-colors w-full text-left border-t border-border"

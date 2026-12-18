@@ -43,6 +43,18 @@ export async function GET(request: Request) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.hostboni.com";
   const nu = new Date();
 
+  // Dagelijkse sync van community leden uit Mailblue.
+  // Staat vóór de rapporten, zodat hij ook draait op dagen zonder rapporten.
+  let communitySyncResultaat: string;
+  try {
+    const r = await syncCommunityLeden();
+    communitySyncResultaat = `ok (${r.gesynchroniseerd} leden, ${r.uitgezet} uitgezet, ${r.weerAangezet} weer aan)` +
+      (r.waarschuwing ? ` — let op: ${r.waarschuwing}` : "");
+  } catch (err) {
+    console.error("Cron: community sync mislukt:", err);
+    communitySyncResultaat = "mislukt";
+  }
+
   // Haal alle actieve abonnementen op waarvan het tijd is voor een rapport
   const { data: abonnementen, error } = await supabase
     .from("abonnementen")
@@ -56,7 +68,7 @@ export async function GET(request: Request) {
   }
 
   if (!abonnementen || abonnementen.length === 0) {
-    return NextResponse.json({ verwerkt: 0, bericht: "Geen abonnementen te verwerken" });
+    return NextResponse.json({ verwerkt: 0, bericht: "Geen abonnementen te verwerken", community_sync: communitySyncResultaat });
   }
 
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
@@ -168,16 +180,6 @@ export async function GET(request: Request) {
       console.error(`Cron: rapport mislukt voor ${abo.id}:`, err);
       resultaten.push({ id: (abo as any).id, status: "fout" });
     }
-  }
-
-  // Dagelijkse sync van community leden uit Mailblue
-  let communitySyncResultaat: string;
-  try {
-    const { gesynchroniseerd } = await syncCommunityLeden();
-    communitySyncResultaat = `ok (${gesynchroniseerd} leden)`;
-  } catch (err) {
-    console.error("Cron: community sync mislukt:", err);
-    communitySyncResultaat = "mislukt";
   }
 
   return NextResponse.json({

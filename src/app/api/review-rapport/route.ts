@@ -6,13 +6,14 @@ import { buildReviewRapportPrompt } from "@/lib/review-rapport-prompt";
 import { buildReviewRapportEmail } from "@/lib/review-rapport-email";
 import { filterReviews, formateerGefilterd } from "@/lib/filter-reviews";
 import { NextResponse } from "next/server";
+import { kanaalNaam, TOOLS_CONFIG } from "@/lib/tools-config";
 
 console.log("[HP Audit] route module geladen");
 
 export async function POST(request: Request) {
   console.log("[HP Audit] POST ontvangen");
   try {
-    const { abonnementId, stripe_session_id } = await request.json();
+    const { abonnementId, stripe_session_id, recensies_handmatig } = await request.json();
     const supabase = await createClient();
     const admin = createAdminClient();
 
@@ -65,11 +66,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, rapportId: bestaandRapport.id, rapport_json: bestaandRapport.rapport_json, bestaand: true });
     }
 
+    // Plan B: zelf geplakte of uit screenshots gelezen reviews (zonder URL). Worden niet apart opgeslagen.
+    const handmatig = (abo as any).invoer === "handmatig" || !(abo as any).airbnb_url;
+    if (handmatig && (typeof recensies_handmatig !== "string" || !recensies_handmatig.trim())) {
+      return NextResponse.json({ error: "Plak eerst je reviews of upload screenshots." }, { status: 400 });
+    }
+
     // Reviews scrapen via Apify + filteren
     let recensies = "";
     let nieuwAantalReviews = (abo as any).laatste_review_count || 0;
     let alleReviewsRaw: Array<{ createdAt: string | null; rating: number | null }> = [];
-    try {
+    if (handmatig) {
+      recensies = recensies_handmatig.trim().slice(0, 60000);
+    } else if (TOOLS_CONFIG.invoer.scrapen) try {
       const scrapeRes = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/scrape-reviews`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -97,7 +106,13 @@ export async function POST(request: Request) {
       recensies = "(Reviews konden niet automatisch worden opgehaald)";
     }
 
-    const prompt = buildReviewRapportPrompt(abo.airbnb_url, abo.frequentie, periodeOmschrijving, (abo as any).taal || "nl");
+    const prompt = buildReviewRapportPrompt(
+      abo.airbnb_url || "(niet opgegeven, reviews zelf aangeleverd)",
+      abo.frequentie,
+      periodeOmschrijving,
+      (abo as any).taal || "nl",
+      kanaalNaam((abo as any).kanaal)
+    );
 
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const message = await client.messages.create({

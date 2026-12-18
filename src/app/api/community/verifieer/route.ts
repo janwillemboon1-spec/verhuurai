@@ -1,33 +1,37 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { haalLidStatus } from "@/lib/leden";
 import { maakCommunityToken } from "@/lib/community-tokens";
 
-export async function POST(request: Request) {
+// Het e-mailadres komt altijd uit de inlogsessie (e-mailcode), nooit uit het formulier.
+// Een e-mailadres in de body wordt genegeerd.
+async function verifieer() {
   try {
-    const { email } = await request.json();
-    if (!email || !email.includes("@")) {
-      return NextResponse.json({ error: "Ongeldig e-mailadres" }, { status: 400 });
+    const lid = await haalLidStatus();
+
+    if (lid.status === "niet_ingelogd") {
+      return NextResponse.json({ ok: false, status: "niet_ingelogd" }, { status: 401 });
+    }
+    if (lid.status !== "lid") {
+      return NextResponse.json({
+        ok: false,
+        status: lid.status,
+        email: lid.email,
+        verlopen: lid.status === "verlopen" || lid.status === "uitgezet",
+      });
     }
 
-    const admin = createAdminClient();
-    const { data: lid } = await admin
-      .from("community_leden")
-      .select("email, tag, verloopt_op")
-      .eq("email", email.toLowerCase().trim())
-      .maybeSingle();
-
-    if (!lid) {
-      return NextResponse.json({ ok: false });
-    }
-
-    if (lid.verloopt_op && new Date(lid.verloopt_op) < new Date()) {
-      return NextResponse.json({ ok: false, verlopen: true });
-    }
-
-    const token = maakCommunityToken(email.toLowerCase().trim());
-    return NextResponse.json({ ok: true, token, tag: lid.tag });
+    const token = await maakCommunityToken(lid.email, lid.userId);
+    return NextResponse.json({ ok: true, status: "lid", token, tag: lid.tag, email: lid.email });
   } catch (error) {
     console.error("Community verifieer fout:", error);
     return NextResponse.json({ error: "Verificatie mislukt" }, { status: 500 });
   }
+}
+
+export async function GET() {
+  return verifieer();
+}
+
+export async function POST() {
+  return verifieer();
 }

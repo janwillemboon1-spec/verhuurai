@@ -9,6 +9,8 @@ interface Lid {
   tag: string;
   bron: string;
   verloopt_op: string | null;
+  toegang_uit_op?: string | null;
+  toegang_uit_reden?: string | null;
   gesynchroniseerd_op: string;
 }
 
@@ -22,6 +24,11 @@ const PERIODES = [
 ];
 
 function toegangStatus(lid: Lid): { label: string; kleur: string } {
+  if (lid.toegang_uit_op && new Date(lid.toegang_uit_op) <= new Date()) {
+    return lid.toegang_uit_reden === "gepauzeerd"
+      ? { label: "Gepauzeerd", kleur: "bg-warning/10 text-warning" }
+      : { label: "Uit (tag weg)", kleur: "bg-danger/10 text-danger" };
+  }
   if (!lid.verloopt_op) return { label: "Permanent", kleur: "bg-success/10 text-success" };
   const verlopen = new Date(lid.verloopt_op) < new Date();
   if (verlopen) return { label: "Verlopen", kleur: "bg-danger/10 text-danger" };
@@ -64,10 +71,13 @@ export default function AdminCommunityPage() {
     setSyncResultaat(null);
     setFout(null);
     try {
-      const res = await fetch("/api/admin/sync-community?secret=verhuurai-cron-2026", { method: "POST" });
+      const res = await fetch("/api/admin/sync-community", { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      setSyncResultaat(`Gesynchroniseerd: ${data.gesynchroniseerd} leden`);
+      setSyncResultaat(
+        `Gesynchroniseerd: ${data.gesynchroniseerd} leden · ${data.uitgezet ?? 0} uitgezet · ${data.weerAangezet ?? 0} weer aan` +
+        (data.waarschuwing ? ` · Let op: ${data.waarschuwing}` : "")
+      );
       await laadLeden();
     } catch (err: any) {
       setFout(err?.message || "Sync mislukt");
@@ -95,6 +105,23 @@ export default function AdminCommunityPage() {
       setFout(err?.message || "Toevoegen mislukt");
     }
     setToevoegenBezig(false);
+  };
+
+  const [pauzeBezig, setPauzeBezig] = useState<string | null>(null);
+  const zetPauze = async (email: string, actie: "pauzeer" | "hervat") => {
+    setPauzeBezig(email);
+    try {
+      const res = await fetch("/api/admin/community-leden", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, actie }),
+      });
+      if (!res.ok) throw new Error();
+      await laadLeden();
+    } catch {
+      setFout(actie === "pauzeer" ? "Pauzeren mislukt" : "Hervatten mislukt");
+    }
+    setPauzeBezig(null);
   };
 
   const verwijder = async (email: string) => {
@@ -246,7 +273,14 @@ export default function AdminCommunityPage() {
                             ? new Date(lid.verloopt_op).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })
                             : "—"}
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          <button
+                            onClick={() => zetPauze(lid.email, lid.toegang_uit_reden === "gepauzeerd" ? "hervat" : "pauzeer")}
+                            disabled={pauzeBezig === lid.email}
+                            className="text-xs text-primary hover:underline disabled:opacity-40 mr-4"
+                          >
+                            {pauzeBezig === lid.email ? "..." : lid.toegang_uit_reden === "gepauzeerd" ? "Hervatten" : "Pauzeren"}
+                          </button>
                           <button
                             onClick={() => verwijder(lid.email)}
                             disabled={verwijderenEmail === lid.email}

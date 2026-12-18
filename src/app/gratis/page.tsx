@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { CopyButton } from "@/components/CopyButton";
+import { ScreenshotInvoer } from "@/components/ScreenshotInvoer";
+import { TOOLS_CONFIG } from "@/lib/tools-config";
 
 interface HerschrevenVersie {
   versie: string;
@@ -48,9 +50,12 @@ export default function GratisPage() {
 
   const titelTeLang = titel.length > 50;
   const geldigeUrl = airbnbUrl.trim().includes("airbnb.");
+  // Plan B: zonder URL mag ook (elk kanaal). Wie wel een URL invult, moet een geldige Airbnb-URL geven.
+  const urlOptioneel = TOOLS_CONFIG.invoer.zelfInvullen;
+  const urlOk = urlOptioneel ? !airbnbUrl.trim() || geldigeUrl : geldigeUrl;
   const geldigEmail = ingelogd || email.trim().includes("@");
   const geldigeNaam = ingelogd || naam.trim().length > 0;
-  const kanAnalyseren = titel.trim().length > 0 && !titelTeLang && geldigeUrl && geldigEmail && geldigeNaam && !laden;
+  const kanAnalyseren = titel.trim().length > 0 && !titelTeLang && urlOk && geldigEmail && geldigeNaam && !laden;
 
   const haalReviewsOp = async () => {
     if (!airbnbUrl.trim()) return;
@@ -167,10 +172,13 @@ export default function GratisPage() {
           </div>
 
           <div className="space-y-4 border-t border-border pt-4">
-              {/* Airbnb URL — verplicht */}
+              {/* Airbnb URL — verplicht, of optioneel als plan B (zelf invullen) aan staat */}
               <div>
                 <label htmlFor="url-input" className="block text-sm font-semibold text-primary mb-1.5">
-                  Airbnb advertentie URL <span className="text-accent">*</span>
+                  Airbnb advertentie URL{" "}
+                  {urlOptioneel
+                    ? <span className="text-text-secondary text-xs font-normal">(optioneel)</span>
+                    : <span className="text-accent">*</span>}
                 </label>
                 <input
                   id="url-input"
@@ -184,12 +192,31 @@ export default function GratisPage() {
                 {airbnbUrl && !geldigeUrl && (
                   <p className="text-xs text-danger mt-1">Voer een geldige Airbnb URL in</p>
                 )}
-                {!airbnbUrl && (
+                {!airbnbUrl && !urlOptioneel && (
                   <p className="text-xs text-text-secondary mt-1">
                     Boni heeft je advertentie nodig om betere titelopties te geven.
                   </p>
                 )}
-                {airbnbUrl.trim() && (
+                {!airbnbUrl && urlOptioneel && (
+                  <div className="mt-2 space-y-2">
+                    <p className="text-xs text-text-secondary">
+                      Geen Airbnb, of staat je woning op Booking.com of een eigen site? Plak dan een paar reviews. Dan ziet Boni wat gasten waarderen. Dit mag ook leeg blijven.
+                    </p>
+                    <textarea
+                      value={recensies}
+                      onChange={(e) => setRecensies(e.target.value)}
+                      rows={4}
+                      placeholder="Plak hier een paar reviews (optioneel)"
+                      className="input"
+                      disabled={laden}
+                    />
+                    <ScreenshotInvoer
+                      soort="reviews"
+                      onTekst={(tekst) => setRecensies((oud) => (oud.trim() ? `${oud.trim()}\n\n${tekst}` : tekst))}
+                    />
+                  </div>
+                )}
+                {airbnbUrl.trim() && TOOLS_CONFIG.invoer.scrapen && (
                   <div className="mt-3">
                     <button
                       type="button"

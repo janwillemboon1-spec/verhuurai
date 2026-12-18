@@ -20,6 +20,9 @@ function RapportGenereerenInhoud() {
   const searchParams = useSearchParams();
   const abonnementId = params.id as string;
   const stripeSid = searchParams.get("stripe_sid") || "";
+  // Plan B: reviews zelf aangeleverd (geplakt of uit screenshots). Staan alleen tijdelijk in deze browser.
+  const handmatig = searchParams.get("invoer") === "handmatig";
+  const reviewsSleutel = `hb-reviews-${abonnementId}`;
 
   const [fase, setFase] = useState<"genereren" | "klaar" | "fout">("genereren");
   const [berichtIndex, setBerichtIndex] = useState(0);
@@ -43,10 +46,15 @@ function RapportGenereerenInhoud() {
       const res = await fetch("/api/review-rapport", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ abonnementId, stripe_session_id: stripeSid || undefined }),
+        body: JSON.stringify({
+          abonnementId,
+          stripe_session_id: stripeSid || undefined,
+          recensies_handmatig: handmatig ? sessionStorage.getItem(reviewsSleutel) || undefined : undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error);
+      if (handmatig) sessionStorage.removeItem(reviewsSleutel);
 
       // rapport_json komt direct mee uit de API — geen aparte Supabase fetch nodig
       if (data.rapport_json) {
@@ -86,7 +94,7 @@ function RapportGenereerenInhoud() {
           <BoniAvatar size={140} animate={true} className="boni-float" />
           <div>
             <p className="font-display text-2xl text-primary min-h-[2.5rem]">
-              {BERICHTEN[berichtIndex]}
+              {handmatig && berichtIndex === 0 ? "Boni leest jouw reviews..." : BERICHTEN[berichtIndex]}
             </p>
             <p className="text-sm text-text-secondary mt-2">Dit duurt ongeveer 60 seconden</p>
           </div>
@@ -264,8 +272,8 @@ function RapportGenereerenInhoud() {
           <SuperhostTracker reviewsRaw={rapport.reviewsRaw} />
         )}
 
-        {/* CTA abonnement */}
-        <div className="card p-8 bg-primary border-0 text-center space-y-4">
+        {/* CTA abonnement (niet bij zelf aangeleverde reviews: automatisch ophalen kan dan niet) */}
+        {!handmatig && <div className="card p-8 bg-primary border-0 text-center space-y-4">
           <h2 className="font-display text-2xl text-white">
             Dit was je gratis rapport. Wil je dit automatisch blijven ontvangen?
           </h2>
@@ -280,7 +288,7 @@ function RapportGenereerenInhoud() {
               Wekelijks — €9,99/maand
             </a>
           </div>
-        </div>
+        </div>}
 
       </div>
     </div>

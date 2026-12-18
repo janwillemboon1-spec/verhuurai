@@ -7,6 +7,7 @@ import Link from "next/link";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { VeldUitleg } from "@/components/VeldUitleg";
 import { AnalyseFormulier } from "@/types/rapport";
+import { TOOLS_CONFIG } from "@/lib/tools-config";
 
 const TOTAAL_STAPPEN = 14;
 
@@ -1014,8 +1015,8 @@ function Stap11Reviews({
           Plak minimaal 5 recensies (inclusief eventuele hostrespons). Hoe meer, hoe beter.
         </p>
 
-        {/* Automatisch ophalen via Apify */}
-        {airbnbUrl ? (
+        {/* Automatisch ophalen via Apify (achter de instelling invoer.scrapen) */}
+        {airbnbUrl && TOOLS_CONFIG.invoer.scrapen ? (
           <div className="bg-primary/5 border border-primary/15 rounded-xl p-4 mb-4">
             <p className="text-sm font-semibold text-primary mb-1">
               🤖 Automatisch reviews ophalen
@@ -1068,7 +1069,9 @@ function Stap11Reviews({
           </div>
         ) : (
           <div className="bg-border/50 rounded-xl p-3 mb-3 text-xs text-text-secondary">
-            💡 Tip: vul bij stap 1 je Airbnb URL in om reviews automatisch op te halen.
+            {TOOLS_CONFIG.invoer.scrapen
+              ? "💡 Tip: vul bij stap 1 je Airbnb URL in om reviews automatisch op te halen. Geen Airbnb? Plak je reviews hieronder of upload screenshots."
+              : "💡 Plak je reviews hieronder of upload screenshots. Dat werkt voor elk kanaal."}
           </div>
         )}
 
