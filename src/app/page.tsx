@@ -30,18 +30,7 @@ export default function HomePage() {
               <p className="text-text-secondary text-lg sm:text-xl mb-8 max-w-xl mx-auto md:mx-0">
                 Als je verhuur tegenvalt ligt dat vrijwel altijd aan één van deze drie onderdelen: Advertentie, Prijzen of Hosting skills. Boni helpt je met professionele AI-tools om al deze onderdelen te optimaliseren.
               </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start flex-wrap">
-                <Link href="/listing-optimizer" className="btn-secondary text-center">
-                  Listing Optimizer →
-                </Link>
-                <Link href="/host-performance" className="btn-primary text-center">
-                  Host Performance Audit →
-                </Link>
-                <Link href="/prijscalculator" className="btn-secondary text-center">
-                  Prijscalculator →
-                </Link>
-              </div>
-              <div className="flex justify-center md:justify-start mt-2">
+              <div className="flex justify-center md:justify-start">
                 <Link
                   href="/community"
                   className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-accent transition-colors"
