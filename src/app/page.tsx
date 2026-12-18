@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { TestimonialCarousel } from "@/components/TestimonialCarousel";
 import { prijsTekst } from "@/lib/verkoop";
+import { MembersOnlyLabel } from "@/components/MembersOnlyLabel";
 
 export default function HomePage() {
   return (
@@ -66,6 +67,7 @@ export default function HomePage() {
 
             {/* Listing Optimizer */}
             <div className="card p-8 relative flex flex-col">
+              <MembersOnlyLabel />
               <div className="text-5xl mb-5">📋</div>
               <h3 className="font-display text-2xl font-bold text-primary mb-3">Listing Optimizer</h3>
               <p className="text-text-secondary leading-relaxed mb-5">
@@ -95,6 +97,7 @@ export default function HomePage() {
               <div className="absolute -top-3 right-6">
                 <span className="bg-accent text-white text-xs font-bold px-3 py-1 rounded-full">Nieuw</span>
               </div>
+              <MembersOnlyLabel kant="links" />
               <div className="text-5xl mb-5">⭐</div>
               <h3 className="font-display text-2xl font-bold text-primary mb-3">Host Performance Audit</h3>
               <p className="text-text-secondary leading-relaxed mb-5">
@@ -147,6 +150,7 @@ export default function HomePage() {
 
             {/* Photo Optimizer */}
             <div className="card p-8 relative flex flex-col xl:hidden">
+              <MembersOnlyLabel />
               <div className="text-5xl mb-5">📷</div>
               <h3 className="font-display text-2xl font-bold text-primary mb-3">Photo Optimizer</h3>
               <p className="text-text-secondary leading-relaxed mb-5">

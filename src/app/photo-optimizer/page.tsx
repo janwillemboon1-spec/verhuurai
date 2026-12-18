@@ -3,6 +3,7 @@ import { BoniAvatar } from "@/components/BoniAvatar";
 import { VoorNaSlider } from "@/components/VoorNaSlider";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { prijsTekst } from "@/lib/verkoop";
+import { MembersOnlyLabel } from "@/components/MembersOnlyLabel";
 
 export default async function PhotoOptimizerPage() {
   const admin = createAdminClient();
@@ -122,7 +123,8 @@ export default async function PhotoOptimizerPage() {
             <p className="text-text-secondary text-lg">{prijsTekst("Je betaalt per foto. Hoe meer foto's, hoe lager de prijs per stuk.", "Als lid van de Superhost Community gebruik je de Foto Optimizer gratis.")}</p>
           </div>
           <div className="max-w-sm mx-auto">
-            <div className="card p-8 border-accent border-2 space-y-1">
+            <div className="card p-8 relative border-accent border-2 space-y-1">
+              <MembersOnlyLabel />
               <div className="text-5xl text-center mb-4">📷</div>
               <h3 className="font-display text-2xl font-bold text-primary text-center mb-4">Prijs per foto</h3>
               {[

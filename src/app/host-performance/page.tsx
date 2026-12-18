@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { prijsTekst } from "@/lib/verkoop";
+import { MembersOnlyLabel } from "@/components/MembersOnlyLabel";
 
 export default function ReviewMonitorPage() {
   return (
@@ -101,7 +102,8 @@ export default function ReviewMonitorPage() {
             <p className="text-text-secondary text-lg">{prijsTekst("Eenmalige betaling. Geen abonnement.", "Alleen voor leden van de Superhost Community. Als lid gebruik je alle tools gratis.")}</p>
           </div>
           <div className="max-w-sm mx-auto">
-            <div className="card p-8 text-center border-accent border-2 space-y-4">
+            <div className="card p-8 relative text-center border-accent border-2 space-y-4">
+              <MembersOnlyLabel />
               <div className="text-5xl">📊</div>
               <h3 className="font-display text-2xl font-bold text-primary">Host Performance Audit</h3>
               <p className="text-text-secondary">Volledig review-rapport voor één woning. Sentimenttrend, verbeterpunten en kant-en-klare reacties.</p>
