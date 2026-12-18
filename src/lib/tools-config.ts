@@ -60,9 +60,9 @@ export const TOOLS_CONFIG = {
   ledenTools: {
     // Stap 3: nieuwe tools, eerst alleen voor leden (niet publiek, niet te koop).
     // false = tool is weg: geen kaart, pagina geeft 404, API weigert.
-    reviewAntwoord: true,
-    gastgids: true,
-    prijsplan: true,
+    reviewAntwoord: true as boolean,
+    gastgids: true as boolean,
+    prijsplan: true as boolean,
     // AI-model voor de nieuwe ledentools. Eén plek om te wisselen.
     model: "claude-opus-5-5",
     // Rem op AI-kosten: zoveel AI-aanvragen per lid per dag over de nieuwe tools samen.

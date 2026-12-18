@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { DeelModal } from "@/components/DeelModal";
+import { PrijsPlan } from "@/components/PrijsPlan";
 import { PRIJSCALCULATOR_DISCLAIMER, PRICELABS_URL, PRICELABS_AANBIEDING } from "@/lib/prijscalculator-config";
 
 // ── Configuratie ──────────────────────────────────────────────────────────────
@@ -448,6 +449,9 @@ export default function PrijscalculatorPage() {
                 </div>
               </div>
             )}
+
+            {/* Ledenuitbreiding: stappenplan voor Airbnb */}
+            <PrijsPlan analyse={analyse} basis={basis} minN={minN} jaar={JAAR} />
 
             {/* Disclaimer */}
             <div className="card p-6 border-warning/40 bg-warning/5 space-y-4">

@@ -179,7 +179,7 @@ export function ReviewAntwoordTool() {
         </div>
 
         {uitkomst && (
-          <div id="concept" className="card p-5 md:p-6 space-y-4 border-accent/40">
+          <div id="concept" className="card p-5 md:p-6 space-y-4 border-accent/40 scroll-mt-20">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <h2 className="font-display text-xl text-primary">{t("conceptTitel")}</h2>
               <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-background text-text-secondary">{t(`soorten.${uitkomst.soort}`)}</span>

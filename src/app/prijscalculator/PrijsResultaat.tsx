@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { DeelModal } from "@/components/DeelModal";
+import { PrijsPlan } from "@/components/PrijsPlan";
 import { useState } from "react";
 import { PRIJSCALCULATOR_DISCLAIMER, PRICELABS_URL, PRICELABS_AANBIEDING } from "@/lib/prijscalculator-config";
 
@@ -173,6 +174,8 @@ export default function PrijsResultaat({ analyse, basis, minN, jaar, opgeslagenI
             </div>
           </div>
         )}
+
+        <PrijsPlan analyse={analyse} basis={basis} minN={minN} jaar={jaar} />
 
         <div className="card p-6 border-warning/40 bg-warning/5 space-y-4">
           <div className="flex gap-3 items-start">

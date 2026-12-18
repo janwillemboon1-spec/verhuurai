@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { ScreenshotInvoer } from "@/components/ScreenshotInvoer";
+import { useTranslations } from "next-intl";
 import { KANALEN, TOOLS_CONFIG } from "@/lib/tools-config";
 
 // Ledenportaal. Toegang = ingelogd met de e-mailcode + lid in community_leden (zie /api/community/verifieer).
@@ -12,6 +13,15 @@ type Fase = "laden" | "tools" | "geen_lid" | "uitgezet" | "fout";
 type HpInvoer = "url" | "handmatig";
 
 export default function CommunityPage() {
+  const tl = useTranslations("ledenTools");
+  const tr = useTranslations("reviewAntwoord");
+  const tg = useTranslations("gastgids");
+  const tp = useTranslations("prijsplan");
+  const nieuweTools = [
+    TOOLS_CONFIG.ledenTools.reviewAntwoord && { href: "/leden/review-antwoord", titel: tr("titel"), tekst: tr("kaartTekst") },
+    TOOLS_CONFIG.ledenTools.gastgids && { href: "/leden/gastgids", titel: tg("titel"), tekst: tg("kaartTekst") },
+    TOOLS_CONFIG.ledenTools.prijsplan && { href: "/prijscalculator", titel: tp("titel"), tekst: tp("kaartTekst") },
+  ].filter(Boolean) as { href: string; titel: string; tekst: string }[];
   const [fase, setFase] = useState<Fase>("laden");
   const [toonHpForm, setToonHpForm] = useState(false);
   const [email, setEmail] = useState("");
@@ -325,6 +335,24 @@ export default function CommunityPage() {
             </a>
           </div>
         </div>
+
+        {/* Stap 3: nieuwe ledentools, elk achter een eigen vlag */}
+        {nieuweTools.length > 0 && (
+          <div className="mt-8 space-y-4">
+            <h2 className="font-display text-2xl text-primary">{tl("kopNieuw")}</h2>
+            <div className="grid gap-4">
+              {nieuweTools.map((tool) => (
+                <div key={tool.href} className="card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h3 className="font-display text-xl text-primary">{tool.titel}</h3>
+                    <p className="text-text-secondary text-sm mt-1">{tool.tekst}</p>
+                  </div>
+                  <a href={tool.href} className="btn-primary shrink-0 text-center">{tl("openen")}</a>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

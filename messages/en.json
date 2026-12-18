@@ -247,5 +247,83 @@
       "geweigerd": "Boni could not create a guide from these notes. Change them and try again.",
       "mislukt": "That did not work. Please try again in a minute."
     }
+  },
+  "prijsplan": {
+    "titel": "How to set this up in Airbnb",
+    "kaartTekst": "A step-by-step plan with your own amounts for every price report: seasons, weekend price, minimum stay and discounts.",
+    "intro": "A step-by-step plan with your prices for {jaar}. It is advice: you decide what to use.",
+    "toon": "Show my plan →",
+    "slotTitel": "Step-by-step: set this up in Airbnb",
+    "slotTekst": "Members get a step-by-step plan with their own amounts for every price report: prices per season, weekend price, minimum stay and early-bird and last-minute discounts.",
+    "alLid": "Already a member? Log in",
+    "nachten": "{n, plural, one {# night} other {# nights}}",
+    "min": "min.",
+    "weekend": "weekend",
+    "seizoenen": {
+      "laag": "Low season",
+      "tussen": "Mid season",
+      "hoog": "High season",
+      "vakantie": "Holidays"
+    },
+    "kolom": {
+      "periode": "Period",
+      "weekdag": "Weekday",
+      "weekend": "Weekend",
+      "perNacht": "Per night"
+    },
+    "stap1": {
+      "titel": "Base price",
+      "tekst": "Set your nightly price to €{prijs}. That is a regular weekday night in mid season.",
+      "tekstWeek": "Set your nightly price to €{prijs}. That is your mid-season price.",
+      "waar": "Calendar → choose your listing → Pricing → Nightly price"
+    },
+    "stap2": {
+      "titel": "Weekend price",
+      "tekst": "Set a custom weekend price of €{prijs}. It applies to Friday and Saturday nights.",
+      "tekstWeek": "You rent per week, so a separate weekend price is not needed.",
+      "waar": "Pricing → Custom weekend price"
+    },
+    "stap3": {
+      "titel": "Prices per season",
+      "uitleg": "In the calendar, first select all weekday nights of a period and enter the weekday price. Then select the Fridays and Saturdays and enter the weekend price. A price on a date overrides your base and weekend price.",
+      "uitlegWeek": "In the calendar, select the nights of a period and enter the nightly price. A price on a date overrides your base price.",
+      "waar": "Calendar → select the dates → Nightly price"
+    },
+    "stap4": {
+      "titel": "Minimum stay",
+      "tekst": "Set your default minimum stay to {n, plural, one {# night} other {# nights}}. Set the minimum per period from the table above.",
+      "uitleg": "The busier the period, the longer the minimum. Keep it short in quiet months, so single nights get booked too.",
+      "uitlegWeek": "You rent per week; your own minimum stays the same everywhere.",
+      "waar": "Availability → Trip length → Minimum nights. Per period: select the dates in the calendar."
+    },
+    "stap5": {
+      "titel": "Holidays, events and school holidays",
+      "tekst": "Set a separate price on these dates. They override the season price.",
+      "geen": "No special dates were found for this year.",
+      "waar": "Calendar → select the dates → Nightly price and minimum nights"
+    },
+    "stap6": {
+      "titel": "Early-bird discount (optional)",
+      "tekst": "Consider a {procent}% discount for guests who book {maanden} months or more in advance. You have {aantal} quiet months; this fills them earlier.",
+      "letOp": "Note: this discount applies to all your dates, including high season. If in doubt, leave it off.",
+      "nietNodig": "You do not need an early-bird discount: you have few quiet months.",
+      "waar": "Pricing → Discounts → Early-bird discount"
+    },
+    "stap7": {
+      "titel": "Last-minute discount",
+      "tekst": "In your quiet months ({maanden}), turn on a last-minute discount of {procent}% for bookings within {dagen} days of arrival.",
+      "uit": "Turn it off again before your busy months ({maanden}); you will not need it then.",
+      "geenRustig": "You have no really quiet months. Only use a last-minute discount if your calendar is still empty {dagen} days ahead.",
+      "waar": "Pricing → Discounts → Last-minute discount"
+    },
+    "stap8": {
+      "titel": "Check once a month",
+      "tekst": "Look at your calendar every month. If a period fills up quickly, raise the price. If nights stay empty close to the date, lower it a little."
+    },
+    "menus": "Airbnb's menus change from time to time. If you cannot find something, search for the words above. On Booking.com you set the same things under Rates & availability.",
+    "disclaimer": "This is advice based on your price report, not a guarantee of bookings or income.",
+    "kopieer": "Copy plan as text",
+    "gekopieerd": "Copied ✓",
+    "kopieKop": "My prices for {jaar} (HostBoni)"
   }
 }

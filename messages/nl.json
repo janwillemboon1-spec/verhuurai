@@ -247,5 +247,83 @@
       "geweigerd": "Boni kon van deze notities geen gids maken. Pas ze aan en probeer het opnieuw.",
       "mislukt": "Het lukte even niet. Probeer het over een minuut opnieuw."
     }
+  },
+  "prijsplan": {
+    "titel": "Zo zet je dit in Airbnb",
+    "kaartTekst": "Bij elk prijsrapport een stappenplan met jouw bedragen: seizoenen, weekendprijs, minimumverblijf en kortingen.",
+    "intro": "Een stappenplan met jouw prijzen voor {jaar}. Het is een advies: jij beslist wat je overneemt.",
+    "toon": "Toon mijn stappenplan →",
+    "slotTitel": "Stappenplan: zo zet je dit in Airbnb",
+    "slotTekst": "Leden krijgen bij elk prijsrapport een stappenplan met hun eigen bedragen: prijzen per seizoen, weekendprijs, minimumverblijf en vroegboek- en last-minutekortingen.",
+    "alLid": "Ben je al lid? Log in",
+    "nachten": "{n, plural, one {# nacht} other {# nachten}}",
+    "min": "min.",
+    "weekend": "weekend",
+    "seizoenen": {
+      "laag": "Laagseizoen",
+      "tussen": "Tussenseizoen",
+      "hoog": "Hoogseizoen",
+      "vakantie": "Vakantie"
+    },
+    "kolom": {
+      "periode": "Periode",
+      "weekdag": "Weekdag",
+      "weekend": "Weekend",
+      "perNacht": "Per nacht"
+    },
+    "stap1": {
+      "titel": "Basisprijs",
+      "tekst": "Zet je prijs per nacht op €{prijs}. Dat is een gewone doordeweekse nacht in het tussenseizoen.",
+      "tekstWeek": "Zet je prijs per nacht op €{prijs}. Dat is je prijs in het tussenseizoen.",
+      "waar": "Agenda → kies je advertentie → Prijzen → Prijs per nacht"
+    },
+    "stap2": {
+      "titel": "Weekendprijs",
+      "tekst": "Zet een aangepaste weekendprijs van €{prijs}. Die geldt voor vrijdag- en zaterdagnacht.",
+      "tekstWeek": "Je verhuurt per week, dus een aparte weekendprijs is niet nodig.",
+      "waar": "Prijzen → Aangepaste weekendprijs"
+    },
+    "stap3": {
+      "titel": "Prijzen per seizoen",
+      "uitleg": "Selecteer in de agenda eerst alle doordeweekse nachten van een periode en vul de weekdagprijs in. Selecteer daarna de vrijdagen en zaterdagen en vul de weekendprijs in. Een prijs op een datum gaat vóór je basisprijs en weekendprijs.",
+      "uitlegWeek": "Selecteer in de agenda de nachten van een periode en vul de prijs per nacht in. Een prijs op een datum gaat vóór je basisprijs.",
+      "waar": "Agenda → selecteer de data → Prijs per nacht"
+    },
+    "stap4": {
+      "titel": "Minimumverblijf",
+      "tekst": "Zet je standaard minimumverblijf op {n, plural, one {# nacht} other {# nachten}}. Zet per periode het minimum uit de tabel hierboven.",
+      "uitleg": "Hoe drukker de periode, hoe langer het minimum. In rustige maanden houd je het kort, zodat ook losse nachten geboekt worden.",
+      "uitlegWeek": "Je verhuurt per week; je eigen minimum blijft overal staan.",
+      "waar": "Beschikbaarheid → Reisduur → Minimum aantal nachten. Per periode: selecteer de data in de agenda."
+    },
+    "stap5": {
+      "titel": "Feestdagen, evenementen en vakanties",
+      "tekst": "Zet op deze data een eigen prijs. Ze gaan vóór de seizoensprijs.",
+      "geen": "Er zijn geen bijzondere dagen gevonden voor dit jaar.",
+      "waar": "Agenda → selecteer de data → Prijs per nacht en minimum aantal nachten"
+    },
+    "stap6": {
+      "titel": "Vroegboekkorting (optioneel)",
+      "tekst": "Overweeg {procent}% korting voor wie {maanden} maanden of eerder vooraf boekt. Je hebt {aantal} rustige maanden; zo vul je die eerder.",
+      "letOp": "Let op: deze korting geldt voor al je data, ook in het hoogseizoen. Twijfel je, laat hem dan uit.",
+      "nietNodig": "Voor jou is een vroegboekkorting niet nodig: je hebt weinig rustige maanden.",
+      "waar": "Prijzen → Kortingen → Vroegboekkorting"
+    },
+    "stap7": {
+      "titel": "Last-minutekorting",
+      "tekst": "Zet in je rustige maanden ({maanden}) een last-minutekorting van {procent}% aan voor boekingen binnen {dagen} dagen voor aankomst.",
+      "uit": "Zet hem weer uit vóór je drukke maanden ({maanden}); dan heb je hem niet nodig.",
+      "geenRustig": "Je hebt geen echt rustige maanden. Gebruik een last-minutekorting alleen als je kalender {dagen} dagen van tevoren nog leeg is.",
+      "waar": "Prijzen → Kortingen → Last-minutekorting"
+    },
+    "stap8": {
+      "titel": "Elke maand even kijken",
+      "tekst": "Kijk elke maand naar je agenda. Loopt een periode snel vol, verhoog dan de prijs. Blijven nachten vlak voor de datum leeg, verlaag dan iets."
+    },
+    "menus": "De menu's van Airbnb veranderen soms. Vind je iets niet, zoek dan op de woorden hierboven. Bij Booking.com stel je hetzelfde in via Tarieven & beschikbaarheid.",
+    "disclaimer": "Dit is een advies op basis van je prijsrapport, geen garantie op boekingen of omzet.",
+    "kopieer": "Kopieer stappenplan als tekst",
+    "gekopieerd": "Gekopieerd ✓",
+    "kopieKop": "Mijn prijzen voor {jaar} (HostBoni)"
   }
 }
