@@ -21,7 +21,7 @@ export interface GidsRij {
 const KOLOMMEN = "id, user_id, email, slug, woning_naam, inhoud, gearchiveerd, aangemaakt_op, bijgewerkt_op";
 
 /** Adres van de site zoals de bezoeker hem gebruikt (live: www.hostboni.com), zodat de QR-code altijd klopt. */
-function basisUrl(): string {
+export function basisUrl(): string {
   try {
     const h = headers();
     const host = h.get("x-forwarded-host") || h.get("host");

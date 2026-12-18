@@ -9,6 +9,7 @@ export type DienstSleutel =
   | "reviewAntwoord"
   | "gastgids"
   | "prijsplan"
+  | "kalender"
   | "prijscalculator"
   | "reviewRemover"
   | "titelCheck";
@@ -33,6 +34,7 @@ export const DIENSTEN: Dienst[] = [
   { sleutel: "reviewAntwoord", emoji: "💬", alleenLeden: true, href: "/leden/review-antwoord", ledenHref: "/leden/review-antwoord", aan: TOOLS_CONFIG.ledenTools.reviewAntwoord },
   { sleutel: "gastgids", emoji: "📖", alleenLeden: true, href: "/leden/gastgids", ledenHref: "/leden/gastgids", aan: TOOLS_CONFIG.ledenTools.gastgids },
   { sleutel: "prijsplan", emoji: "🗓️", alleenLeden: true, href: "/prijscalculator", ledenHref: "/prijscalculator", aan: TOOLS_CONFIG.ledenTools.prijsplan },
+  { sleutel: "kalender", emoji: "📅", alleenLeden: true, href: "/leden/kalender", ledenHref: "/leden/kalender", aan: TOOLS_CONFIG.ledenTools.kalender },
   { sleutel: "prijscalculator", emoji: "💰", alleenLeden: false, href: "/prijscalculator", ledenHref: "/prijscalculator", aan: true },
   { sleutel: "reviewRemover", emoji: "⚖️", alleenLeden: false, href: "/review-remover", ledenHref: "/review-remover", aan: true },
   { sleutel: "titelCheck", emoji: "✏️", alleenLeden: false, href: "/gratis", ledenHref: "/gratis", aan: true },

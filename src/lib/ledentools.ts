@@ -5,7 +5,7 @@ import { TOOLS_CONFIG, type ToolNaam } from "@/lib/tools-config";
 import { haalLidStatus } from "@/lib/leden";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type LedenToolSleutel = "reviewAntwoord" | "gastgids" | "prijsplan";
+export type LedenToolSleutel = "reviewAntwoord" | "gastgids" | "prijsplan" | "kalender";
 
 export const ledenToolAan = (sleutel: LedenToolSleutel): boolean => TOOLS_CONFIG.ledenTools[sleutel] === true;
 

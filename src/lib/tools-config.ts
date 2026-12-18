@@ -50,6 +50,7 @@ export const TOOLS_CONFIG = {
       "review-antwoord": "HostBoni: Review-antwoord gebruikt",
       "gastgids": "HostBoni: Gastgids gebruikt",
       "prijsplan": "HostBoni: Prijsplan Airbnb gebruikt",
+      "kalender": "HostBoni: Kalenderbewaking gebruikt",
     } as Record<string, string>,
   },
   herinnering: {
@@ -63,6 +64,8 @@ export const TOOLS_CONFIG = {
     reviewAntwoord: true as boolean,
     gastgids: true as boolean,
     prijsplan: true as boolean,
+    // Tool 4: kalenderbewaking (iCal samenvoegen, waarschuwingen) en wissels met schoonmaaklink. Geen AI.
+    kalender: true as boolean,
     // AI-model voor de nieuwe ledentools. Eén plek om te wisselen.
     model: "claude-opus-5-5",
     // Rem op AI-kosten: zoveel AI-aanvragen per lid per dag over de nieuwe tools samen.
@@ -82,7 +85,7 @@ export const TOOLS_CONFIG = {
 export type ToolNaam =
   | "listing-optimizer" | "host-performance" | "foto-optimizer"
   | "prijscalculator" | "titelanalyse" | "review-remover"
-  | "review-antwoord" | "gastgids" | "prijsplan";
+  | "review-antwoord" | "gastgids" | "prijsplan" | "kalender";
 
 export const KANALEN = [
   { waarde: "airbnb", label: "Airbnb" },

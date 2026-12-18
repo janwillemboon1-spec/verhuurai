@@ -17,10 +17,12 @@ export default function CommunityPage() {
   const tr = useTranslations("reviewAntwoord");
   const tg = useTranslations("gastgids");
   const tp = useTranslations("prijsplan");
+  const td = useTranslations("diensten");
   const nieuweTools = [
     TOOLS_CONFIG.ledenTools.reviewAntwoord && { href: "/leden/review-antwoord", titel: tr("titel"), tekst: tr("kaartTekst") },
     TOOLS_CONFIG.ledenTools.gastgids && { href: "/leden/gastgids", titel: tg("titel"), tekst: tg("kaartTekst") },
     TOOLS_CONFIG.ledenTools.prijsplan && { href: "/prijscalculator", titel: tp("titel"), tekst: tp("kaartTekst") },
+    TOOLS_CONFIG.ledenTools.kalender && { href: "/leden/kalender", titel: td("kalender.titel"), tekst: td("kalender.tekst") },
   ].filter(Boolean) as { href: string; titel: string; tekst: string }[];
   const [fase, setFase] = useState<Fase>("laden");
   const [toonHpForm, setToonHpForm] = useState(false);
