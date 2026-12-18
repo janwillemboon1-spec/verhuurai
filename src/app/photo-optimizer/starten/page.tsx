@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { berekenPrijs, FOTO_MAX } from "@/lib/foto-optimizer/pricing";
 import { AlleenLeden } from "@/components/AlleenLeden";
 import { losseAankopenAan } from "@/lib/verkoop";
+import { useIngelogdEmail } from "@/lib/useIngelogdEmail";
 
 const TOEGESTANE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_MB = 20;
@@ -34,6 +35,8 @@ function FotoOptimizerInhoud() {
 
   const [naam, setNaam] = useState("");
   const [email, setEmail] = useState(communityEmail);
+  const ingelogdEmail = useIngelogdEmail();
+  useEffect(() => { if (ingelogdEmail) setEmail(ingelogdEmail); }, [ingelogdEmail]);
   const [fotos, setFotos] = useState<FotoItem[]>([]);
   const [uploaden, setUploaden] = useState(false);
   const [voortgang, setVoortgang] = useState(0);
@@ -195,19 +198,25 @@ function FotoOptimizerInhoud() {
                 autoFocus
               />
             </div>
-            <div>
-              <label className="block text-sm font-semibold text-primary mb-1.5">
-                E-mailadres <span className="text-accent">*</span>
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="jij@voorbeeld.nl"
-                className="input"
-                disabled={uploaden}
-              />
-            </div>
+            {ingelogdEmail ? (
+              <div className="sm:pt-7 text-sm text-text-secondary">
+                Ingelogd als <strong className="text-primary break-all">{ingelogdEmail}</strong>
+              </div>
+            ) : (
+              <div>
+                <label className="block text-sm font-semibold text-primary mb-1.5">
+                  E-mailadres <span className="text-accent">*</span>
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="jij@voorbeeld.nl"
+                  className="input"
+                  disabled={uploaden}
+                />
+              </div>
+            )}
           </div>
 
           {/* Upload zone */}

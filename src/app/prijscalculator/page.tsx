@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useIngelogdEmail } from "@/lib/useIngelogdEmail";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { DeelModal } from "@/components/DeelModal";
 import { PrijsPlan } from "@/components/PrijsPlan";
@@ -62,6 +63,8 @@ export default function PrijscalculatorPage() {
   const [minNachten, setMinNachten] = useState("");
   const [voornaam, setVoornaam] = useState("");
   const [email, setEmail] = useState("");
+  const ingelogdEmail = useIngelogdEmail();
+  useEffect(() => { if (ingelogdEmail) setEmail(ingelogdEmail); }, [ingelogdEmail]);
   const [marketingToestemming, setMarketingToestemming] = useState(false);
   const [laden, setLaden] = useState(false);
   const [analyse, setAnalyse] = useState<Analyse | null>(null);
@@ -235,19 +238,25 @@ export default function PrijscalculatorPage() {
                 className="input"
               />
             </div>
-            <div>
-              <label className="block text-sm font-semibold text-primary mb-1.5">
-                E-mailadres <span className="text-accent">*</span>
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="jij@voorbeeld.nl"
-                className="input"
-                required
-              />
-            </div>
+            {ingelogdEmail ? (
+              <div className="sm:pt-7 text-sm text-text-secondary">
+                Ingelogd als <strong className="text-primary break-all">{ingelogdEmail}</strong>
+              </div>
+            ) : (
+              <div>
+                <label className="block text-sm font-semibold text-primary mb-1.5">
+                  E-mailadres <span className="text-accent">*</span>
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="jij@voorbeeld.nl"
+                  className="input"
+                  required
+                />
+              </div>
+            )}
           </div>
 
           {/* Marketingtoestemming (optioneel, standaard uit: toestemming moet een actieve keuze zijn) */}

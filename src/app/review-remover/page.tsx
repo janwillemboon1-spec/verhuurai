@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useIngelogdEmail } from "@/lib/useIngelogdEmail";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { CopyButton } from "@/components/CopyButton";
 import { createClient } from "@/lib/supabase/client";
@@ -40,6 +41,8 @@ interface Resultaat {
 export default function ReviewRemoverPage() {
   const [naam, setNaam] = useState("");
   const [email, setEmail] = useState("");
+  const ingelogdEmail = useIngelogdEmail();
+  useEffect(() => { if (ingelogdEmail) setEmail(ingelogdEmail); }, [ingelogdEmail]);
   const [taal, setTaal] = useState("nl");
   const [reviewTekst, setReviewTekst] = useState("");
   const [sterren, setSterren] = useState<number | null>(null);
@@ -214,19 +217,25 @@ export default function ReviewRemoverPage() {
                 disabled={laden}
               />
             </div>
-            <div>
-              <label className="block text-sm font-semibold text-primary mb-1.5">
-                E-mailadres <span className="text-accent">*</span>
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="jij@voorbeeld.nl"
-                className="input"
-                disabled={laden}
-              />
-            </div>
+            {ingelogdEmail ? (
+              <p className="text-sm text-text-secondary">
+                Ingelogd als <strong className="text-primary break-all">{ingelogdEmail}</strong>
+              </p>
+            ) : (
+              <div>
+                <label className="block text-sm font-semibold text-primary mb-1.5">
+                  E-mailadres <span className="text-accent">*</span>
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="jij@voorbeeld.nl"
+                  className="input"
+                  disabled={laden}
+                />
+              </div>
+            )}
           </div>
 
           {/* Review tekst */}
