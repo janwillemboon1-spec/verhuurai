@@ -3,7 +3,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { GIDS_TALEN, GIDS_TITELS, TAAL_NAMEN, type GidsTaal } from "@/lib/gastgids";
-import { publiekeGids, qrSvg } from "@/lib/gastgidsen-db";
+import { eigenaarIsLid, publiekeGids, qrSvg } from "@/lib/gastgidsen-db";
 import { ledenToolAan } from "@/lib/ledentools";
 import { KopieerKnop, PrintKnop } from "./GidsKnoppen";
 
@@ -12,7 +12,8 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const gids = ledenToolAan("gastgids") ? await publiekeGids(params.slug) : null;
-  return { title: gids ? gids.woning_naam : "Gastgids", robots: { index: false, follow: false } };
+  const zichtbaar = gids ? await eigenaarIsLid(gids) : false;
+  return { title: gids && zichtbaar ? gids.woning_naam : "Gastgids", robots: { index: false, follow: false } };
 }
 
 function kiesTaal(beschikbaar: GidsTaal[], gevraagd?: string): GidsTaal {
@@ -47,6 +48,18 @@ export default async function GidsPagina({ params, searchParams }: { params: { s
   if (!ledenToolAan("gastgids")) notFound();
   const gids = await publiekeGids(params.slug);
   if (!gids) notFound();
+
+  // Alleen online zolang de host lid is. Gasten zien dan een neutrale melding, zonder woninggegevens.
+  if (!(await eigenaarIsLid(gids))) {
+    const taalNiet = kiesTaal([...GIDS_TALEN]);
+    return (
+      <div className="-mt-16 min-h-screen bg-background py-16 px-4">
+        <div className="max-w-xl mx-auto card p-6 text-center">
+          <p className="text-[15px] text-primary">{GIDS_TITELS[taalNiet].nietBeschikbaar}</p>
+        </div>
+      </div>
+    );
+  }
 
   const { invoer, teksten } = gids.inhoud;
   const talen = GIDS_TALEN.filter((t) => invoer.talen.includes(t) && teksten[t]);
@@ -131,9 +144,8 @@ export default async function GidsPagina({ params, searchParams }: { params: { s
           <p className="text-sm text-primary">{gids.woning_naam}</p>
         </section>
 
-        <footer className="flex items-center justify-between gap-3 pt-2 text-xs text-text-secondary">
+        <footer className="flex items-center gap-3 pt-2 text-xs text-text-secondary">
           <PrintKnop label={t.print} />
-          <a href="https://www.hostboni.com" className="hover:underline">{t.gemaaktMet}</a>
         </footer>
       </div>
     </div>

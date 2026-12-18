@@ -45,24 +45,24 @@ export const LEGE_INVOER: GidsInvoer = {
 };
 
 /** Titels in de gids zelf, in de taal van de gids (los van de taal van de site). */
-export const GIDS_TITELS: Record<GidsTaal, Record<Sectie | "wifi" | "tijden" | "contact" | "inchecken" | "uitchecken" | "adres" | "netwerk" | "wachtwoord" | "nood" | "welkomKop" | "gemaaktMet" | "print" | "kopieer" | "gekopieerd", string>> = {
+export const GIDS_TITELS: Record<GidsTaal, Record<Sectie | "wifi" | "tijden" | "contact" | "inchecken" | "uitchecken" | "adres" | "netwerk" | "wachtwoord" | "nood" | "welkomKop" | "nietBeschikbaar" | "print" | "kopieer" | "gekopieerd", string>> = {
   nl: {
     welkomKop: "Welkom", aankomst: "Aankomst", huisregels: "Huisregels", praktisch: "Goed om te weten", vertrek: "Vertrek",
     tips: "Tips in de buurt", noodgeval: "In geval van nood", wifi: "Wifi", tijden: "Tijden", contact: "Contact",
     inchecken: "Inchecken vanaf", uitchecken: "Uitchecken voor", adres: "Adres", netwerk: "Netwerk", wachtwoord: "Wachtwoord",
-    nood: "Noodgeval: bel 112", gemaaktMet: "Gemaakt met HostBoni", print: "Printen of opslaan als PDF", kopieer: "Kopieer", gekopieerd: "Gekopieerd ✓",
+    nood: "Noodgeval: bel 112", nietBeschikbaar: "Deze gastgids is op dit moment niet beschikbaar. Neem contact op met je host.", print: "Printen of opslaan als PDF", kopieer: "Kopieer", gekopieerd: "Gekopieerd ✓",
   },
   en: {
     welkomKop: "Welcome", aankomst: "Arrival", huisregels: "House rules", praktisch: "Good to know", vertrek: "Departure",
     tips: "Local tips", noodgeval: "In case of emergency", wifi: "Wifi", tijden: "Times", contact: "Contact",
     inchecken: "Check-in from", uitchecken: "Check-out before", adres: "Address", netwerk: "Network", wachtwoord: "Password",
-    nood: "Emergency: call 112", gemaaktMet: "Made with HostBoni", print: "Print or save as PDF", kopieer: "Copy", gekopieerd: "Copied ✓",
+    nood: "Emergency: call 112", nietBeschikbaar: "This guest guide is not available right now. Please contact your host.", print: "Print or save as PDF", kopieer: "Copy", gekopieerd: "Copied ✓",
   },
   de: {
     welkomKop: "Willkommen", aankomst: "Ankunft", huisregels: "Hausregeln", praktisch: "Gut zu wissen", vertrek: "Abreise",
     tips: "Tipps in der Umgebung", noodgeval: "Im Notfall", wifi: "WLAN", tijden: "Zeiten", contact: "Kontakt",
     inchecken: "Check-in ab", uitchecken: "Check-out bis", adres: "Adresse", netwerk: "Netzwerk", wachtwoord: "Passwort",
-    nood: "Notfall: 112 anrufen", gemaaktMet: "Erstellt mit HostBoni", print: "Drucken oder als PDF speichern", kopieer: "Kopieren", gekopieerd: "Kopiert ✓",
+    nood: "Notfall: 112 anrufen", nietBeschikbaar: "Dieser Gästeleitfaden ist derzeit nicht verfügbar. Bitte wende dich an deinen Gastgeber.", print: "Drucken oder als PDF speichern", kopieer: "Kopieren", gekopieerd: "Kopiert ✓",
   },
 };
 

@@ -61,7 +61,7 @@ export async function POST(request: Request) {
       id = bestaand.id;
       slug = bestaand.slug;
     } else {
-      const rij = await maakGids(lid.userId, inhoud);
+      const rij = await maakGids(lid.userId, lid.email, inhoud);
       id = rij.id;
       slug = rij.slug;
     }
