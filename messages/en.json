@@ -325,5 +325,54 @@
     "kopieer": "Copy plan as text",
     "gekopieerd": "Copied ✓",
     "kopieKop": "My prices for {jaar} (HostBoni)"
+  },
+  "diensten": {
+    "kopLeden": "Included with membership",
+    "subLeden": "These tools are for members of the Superhost Community.",
+    "lidWorden": "Become a member →",
+    "kopGratis": "Free tools",
+    "subGratis": "For everyone, no membership needed.",
+    "gratis": "Free",
+    "openen": "Open →",
+    "proberen": "Try for free →",
+    "dashboardKop": "All services",
+    "dashboardSub": "Everything you can use as a member, plus the free tools.",
+    "inbegrepen": "Included",
+    "listingOptimizer": {
+      "titel": "Listing Optimizer",
+      "tekst": "Analysis of your listing with a score, improvements and rewritten texts."
+    },
+    "hostPerformance": {
+      "titel": "Host Performance Audit",
+      "tekst": "Analysis of your reviews: compliments, complaints and improvements."
+    },
+    "fotoOptimizer": {
+      "titel": "Photo Optimizer",
+      "tekst": "Improves light, sharpness and colour of your listing photos."
+    },
+    "reviewAntwoord": {
+      "titel": "Review reply",
+      "tekst": "Paste a review and get a draft reply in your own voice. For positive and critical reviews."
+    },
+    "gastgids": {
+      "titel": "Guest guide",
+      "tekst": "Create a tidy guest guide with QR code in minutes: wifi, check-in, house rules and tips. Also in English and German."
+    },
+    "prijsplan": {
+      "titel": "Airbnb pricing plan",
+      "tekst": "A step-by-step plan with your own amounts for every price report: seasons, weekend price, minimum stay and discounts."
+    },
+    "prijscalculator": {
+      "titel": "Price Calculator",
+      "tekst": "Price advice for the whole year based on seasons, events and holidays."
+    },
+    "reviewRemover": {
+      "titel": "Review Remover",
+      "tekst": "Check whether a review can be removed. You get an objection letter and a step-by-step plan."
+    },
+    "titelCheck": {
+      "titel": "Title analysis",
+      "tekst": "Let Boni assess your listing title. No account needed."
+    }
   }
 }

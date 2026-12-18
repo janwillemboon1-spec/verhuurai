@@ -325,5 +325,54 @@
     "kopieer": "Kopieer stappenplan als tekst",
     "gekopieerd": "Gekopieerd ✓",
     "kopieKop": "Mijn prijzen voor {jaar} (HostBoni)"
+  },
+  "diensten": {
+    "kopLeden": "Inbegrepen bij het lidmaatschap",
+    "subLeden": "Deze tools zijn voor leden van de Superhost Community.",
+    "lidWorden": "Word lid →",
+    "kopGratis": "Gratis tools",
+    "subGratis": "Voor iedereen, zonder lidmaatschap.",
+    "gratis": "Gratis",
+    "openen": "Openen →",
+    "proberen": "Gratis proberen →",
+    "dashboardKop": "Alle diensten",
+    "dashboardSub": "Alles wat je als lid kunt gebruiken, plus de gratis tools.",
+    "inbegrepen": "Inbegrepen",
+    "listingOptimizer": {
+      "titel": "Listing Optimizer",
+      "tekst": "Analyse van je advertentie met een score, verbeterpunten en herschreven teksten."
+    },
+    "hostPerformance": {
+      "titel": "Host Performance Audit",
+      "tekst": "Analyse van je reviews: complimenten, klachten en verbeterpunten."
+    },
+    "fotoOptimizer": {
+      "titel": "Photo Optimizer",
+      "tekst": "Verbetert licht, scherpte en kleur van je advertentiefoto's."
+    },
+    "reviewAntwoord": {
+      "titel": "Review-antwoord",
+      "tekst": "Plak een review en krijg een concept-antwoord in jouw stem. Voor positieve én kritische reviews."
+    },
+    "gastgids": {
+      "titel": "Gastgids",
+      "tekst": "Maak in een paar minuten een nette gastgids met QR-code: wifi, inchecken, huisregels en tips. Ook in het Engels en Duits."
+    },
+    "prijsplan": {
+      "titel": "Prijsplan voor Airbnb",
+      "tekst": "Bij elk prijsrapport een stappenplan met jouw bedragen: seizoenen, weekendprijs, minimumverblijf en kortingen."
+    },
+    "prijscalculator": {
+      "titel": "Prijscalculator",
+      "tekst": "Prijsadvies voor het hele jaar op basis van seizoenen, evenementen en feestdagen."
+    },
+    "reviewRemover": {
+      "titel": "Review Remover",
+      "tekst": "Check of je een review kunt laten verwijderen. Je krijgt een bezwaarbrief en een stappenplan."
+    },
+    "titelCheck": {
+      "titel": "Titelanalyse",
+      "tekst": "Laat Boni je advertentietitel beoordelen. Geen account nodig."
+    }
   }
 }

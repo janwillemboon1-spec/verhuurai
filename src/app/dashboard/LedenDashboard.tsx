@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { KANALEN, TOOLS_CONFIG, kanaalNaam } from "@/lib/tools-config";
 import { MEET_TYPES, standPerType, volgendeStap, type MeetType, type Meting } from "@/lib/woning-scores";
+import { useTranslations } from "next-intl";
+import { gratisDiensten, ledenDiensten } from "@/lib/diensten";
 
 export interface DashboardWoning {
   id: string;
@@ -39,6 +40,7 @@ export function LedenDashboard({
   metingen: Meting[];
   gebruik: { totaal: number; perWoning: Record<string, number> };
 }) {
+  const td = useTranslations("diensten");
   const grens = TOOLS_CONFIG.fairUse.perWoningPerMaand;
   const [woningen, setWoningen] = useState(startWoningen);
   const [nieuw, setNieuw] = useState({ naam: "", kanaal: "airbnb", url: "" });
@@ -130,7 +132,7 @@ export function LedenDashboard({
             Deze maand {gebruik.totaal === 1 ? "1 keer" : `${gebruik.totaal} keer`} een tool gebruikt. Afspraak: ongeveer {grens} keer per woning per maand.
           </p>
         </div>
-        <Link href="/community" className="btn-primary text-sm text-center shrink-0">Alle tools →</Link>
+        <a href="#diensten" className="btn-primary text-sm text-center shrink-0">Alle tools →</a>
       </div>
 
       {/* Start hier */}
@@ -166,6 +168,30 @@ export function LedenDashboard({
           </ul>
         </div>
       )}
+
+      {/* Alle diensten: ledentools en gratis tools */}
+      <div id="diensten" className="space-y-3 scroll-mt-20">
+        <div>
+          <h2 className="font-display text-xl text-primary">{td("dashboardKop")}</h2>
+          <p className="text-sm text-text-secondary">{td("dashboardSub")}</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {[...ledenDiensten(), ...gratisDiensten()].map((d) => (
+            <a key={d.sleutel} href={d.ledenHref} className="card p-4 flex items-start gap-3 hover:border-accent/40 transition-colors">
+              <span className="text-2xl leading-none mt-0.5" aria-hidden="true">{d.emoji}</span>
+              <span className="min-w-0">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-semibold text-primary">{td(`${d.sleutel}.titel`)}</span>
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${d.alleenLeden ? "bg-accent/10 text-accent" : "bg-success/10 text-success"}`}>
+                    {d.alleenLeden ? td("inbegrepen") : td("gratis")}
+                  </span>
+                </span>
+                <span className="block text-xs text-text-secondary mt-1 leading-snug">{td(`${d.sleutel}.tekst`)}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
 
       {/* Mijn woningen */}
       <div className="space-y-3">

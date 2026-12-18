@@ -5,8 +5,18 @@ import { BoniAvatar } from "@/components/BoniAvatar";
 import { TestimonialCarousel } from "@/components/TestimonialCarousel";
 import { prijsTekst } from "@/lib/verkoop";
 import { MembersOnlyLabel } from "@/components/MembersOnlyLabel";
+import { DienstKaart } from "@/components/DienstKaart";
+import { gratisDiensten, ledenDiensten } from "@/lib/diensten";
+import { TOOLS_CONFIG } from "@/lib/tools-config";
+import { useTranslations } from "next-intl";
+
+// Diensten met een eigen grote kaart hieronder; de rest krijgt een DienstKaart.
+const GROTE_KAARTEN = ["listingOptimizer", "hostPerformance", "fotoOptimizer", "prijscalculator"];
 
 export default function HomePage() {
+  const td = useTranslations("diensten");
+  const extraLeden = ledenDiensten().filter((d) => !GROTE_KAARTEN.includes(d.sleutel));
+  const extraGratis = gratisDiensten().filter((d) => !GROTE_KAARTEN.includes(d.sleutel));
   return (
     <>
       {/* Hero */}
@@ -63,7 +73,15 @@ export default function HomePage() {
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-primary mb-3">Professionele tools met één doel</h2>
             <p className="text-text-secondary text-lg">Meer boekingen, betere reviews, hogere omzet</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
+          {/* Groep 1: inbegrepen bij het lidmaatschap (slotje) */}
+          <div className="text-center mb-8">
+            <h3 className="font-display text-2xl font-bold text-primary"><span aria-hidden="true">🔒</span> {td("kopLeden")}</h3>
+            <p className="text-text-secondary mt-1">
+              {td("subLeden")}{" "}
+              <a href={TOOLS_CONFIG.leden.lidWordenUrl} className="text-accent font-semibold hover:underline whitespace-nowrap">{td("lidWorden")}</a>
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-10">
 
             {/* Listing Optimizer */}
             <div className="card p-8 relative flex flex-col">
@@ -122,6 +140,40 @@ export default function HomePage() {
               </div>
             </div>
 
+            {/* Photo Optimizer */}
+            <div className="card p-8 relative flex flex-col">
+              <MembersOnlyLabel />
+              <div className="text-5xl mb-5">📷</div>
+              <h3 className="font-display text-2xl font-bold text-primary mb-3">Photo Optimizer</h3>
+              <p className="text-text-secondary leading-relaxed mb-5">
+                Boni verbetert jouw advertentie foto&apos;s automatisch naar professionele kwaliteit. Betere helderheid, scherpte en witbalans — klaar in minuten.
+              </p>
+              <ul className="space-y-2 mb-6">
+                {["Automatische beeldverbetering per foto", "Helderheid, scherpte & witbalans", "Download als zip-bestand", prijsTekst("Eenmalige betaling — geen abonnement", "Gratis voor leden van de Superhost Community")].map((item) => (
+                  <li key={item} className="flex items-center gap-2 text-sm text-text-secondary">
+                    <span className="text-success font-bold">✓</span>{item}
+                  </li>
+                ))}
+              </ul>
+              <div className="border-t border-border pt-4 space-y-3 mt-auto">
+                <p className="text-accent font-bold text-xl">{prijsTekst("Vanaf €1,49 per foto")}</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Link href="/photo-optimizer/starten" className="btn-primary text-[11px] text-center flex items-center justify-center py-3 whitespace-nowrap">Foto&apos;s uploaden</Link>
+                  <Link href="/photo-optimizer" className="btn-secondary text-[11px] text-center flex items-center justify-center py-3 whitespace-nowrap">Meer info →</Link>
+                </div>
+              </div>
+            </div>
+
+            {extraLeden.map((d) => <DienstKaart key={d.sleutel} dienst={d} />)}
+          </div>
+
+          {/* Groep 2: gratis tools */}
+          <div className="text-center mt-16 mb-8">
+            <h3 className="font-display text-2xl font-bold text-primary">{td("kopGratis")}</h3>
+            <p className="text-text-secondary mt-1">{td("subGratis")}</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-10">
+
             {/* Prijscalculator */}
             <div className="card p-8 relative border-success/40 flex flex-col">
               <div className="absolute -top-3 right-6 bg-success text-white text-xs font-bold px-3 py-1 rounded-full">Gratis</div>
@@ -148,30 +200,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Photo Optimizer */}
-            <div className="card p-8 relative flex flex-col xl:hidden">
-              <MembersOnlyLabel />
-              <div className="text-5xl mb-5">📷</div>
-              <h3 className="font-display text-2xl font-bold text-primary mb-3">Photo Optimizer</h3>
-              <p className="text-text-secondary leading-relaxed mb-5">
-                Boni verbetert jouw advertentie foto's automatisch naar professionele kwaliteit. Betere helderheid, scherpte en witbalans — klaar in minuten.
-              </p>
-              <ul className="space-y-2 mb-6">
-                {["Automatische beeldverbetering per foto", "Helderheid, scherpte & witbalans", "Download als zip-bestand", prijsTekst("Eenmalige betaling — geen abonnement", "Gratis voor leden van de Superhost Community")].map((item) => (
-                  <li key={item} className="flex items-center gap-2 text-sm text-text-secondary">
-                    <span className="text-success font-bold">✓</span>{item}
-                  </li>
-                ))}
-              </ul>
-              <div className="border-t border-border pt-4 space-y-3 mt-auto">
-                <p className="text-accent font-bold text-xl">{prijsTekst("Vanaf €1,49 per foto")}</p>
-                <div className="grid grid-cols-2 gap-3">
-                  <Link href="/photo-optimizer/starten" className="btn-primary text-[11px] text-center flex items-center justify-center py-3 whitespace-nowrap">Foto's uploaden</Link>
-                  <Link href="/photo-optimizer" className="btn-secondary text-[11px] text-center flex items-center justify-center py-3 whitespace-nowrap">Meer info →</Link>
-                </div>
-              </div>
-            </div>
-
+            {extraGratis.map((d) => <DienstKaart key={d.sleutel} dienst={d} />)}
           </div>
         </div>
       </section>
