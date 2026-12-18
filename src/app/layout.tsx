@@ -3,6 +3,7 @@ import { Fraunces, DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { AlleenOpSite } from "@/components/AlleenOpSite";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 
@@ -42,9 +43,9 @@ export default async function RootLayout({
     <html lang="nl" className={`${fraunces.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen flex flex-col bg-background text-text-primary">
         <NextIntlClientProvider messages={messages}>
-          <Navbar />
+          <AlleenOpSite><Navbar /></AlleenOpSite>
           <main className="flex-1 pt-16">{children}</main>
-          <Footer />
+          <AlleenOpSite><Footer /></AlleenOpSite>
         </NextIntlClientProvider>
       </body>
     </html>
