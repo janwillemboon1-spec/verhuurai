@@ -149,6 +149,10 @@ export default function CommunityPage() {
           <div className="flex flex-col gap-2">
             {fase === "fout" ? (
               <button onClick={() => window.location.reload()} className="btn-primary">Opnieuw proberen</button>
+            ) : TOOLS_CONFIG.leden.lidWordenUrl ? (
+              <a href={TOOLS_CONFIG.leden.lidWordenUrl} className="btn-primary">
+                {fase === "uitgezet" ? "Word weer lid →" : "Word lid van de Superhost Community →"}
+              </a>
             ) : (
               <a href="/" className="btn-primary">Bekijk de tools →</a>
             )}

@@ -20,22 +20,21 @@ export const TOOLS_CONFIG = {
   leden: {
     // Hoe lang een ledentoken (voor de foto-optimizer en start-hp) geldig is.
     tokenGeldigUren: 2,
-    // [OPEN] Actuele ledenprijs (bron: brein Jarvis, 16-12-2026). Laat Jan Willem bevestigen.
+    // Ledenprijs, bevestigd door Jan Willem 18-12-2026.
     prijsPerMaand: 39,
     prijsPerJaar: 350,
-    // [OPEN] Link naar de aanmeldpagina van de Superhost Community (Hugo).
-    // Leeg = knop "Word lid" verwijst naar contact (zie AlleenLeden).
-    lidWordenUrl: "",
+    // Plug&Pay-pagina van de Superhost Community (Jan Willem 18-12-2026). Leeg = knop verwijst naar de homepage.
+    lidWordenUrl: "https://boonvakantieverhuur.plugandpay.com/checkout/membership",
   },
   verkoop: {
     // Besluit Jan Willem 18-12-2026: HostBoni alleen voor leden, geen losse aankopen meer.
     // false = afrekenen staat uit (routes bestaan nog, geven 403). Zet op true om terug te gaan.
     losseAankopen: false,
-    // Losse prijzen van vroeger, alleen voor het prijsanker ("los kostte dit ± €45").
-    prijsanker: { listingOptimizer: 14.99, hostPerformance: 7.99, fotosVoorbeeld: 15 },
+    // Losse prijzen van vroeger, alleen voor het prijsanker ("los kostte dit ± €52", met 25 foto's: Jan Willem 18-12-2026).
+    prijsanker: { listingOptimizer: 14.99, hostPerformance: 7.99, fotosVoorbeeld: 25 },
   },
   fairUse: {
-    // [OPEN] Grens per woning per maand (na de cijfers van Bram). Boven de grens: vriendelijke melding, geen blokkade.
+    // Grens per woning per maand: 10 is goed voor nu (Jan Willem 18-12-2026). Boven de grens: vriendelijke melding, geen blokkade.
     perWoningPerMaand: 10,
   },
   activeCampaign: {

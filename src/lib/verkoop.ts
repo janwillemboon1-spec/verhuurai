@@ -11,7 +11,7 @@ export function prijsTekst(los: string, lid = "Gratis voor leden"): string {
 
 const euro = (n: number) => `€${n.toFixed(2).replace(".", ",")}`;
 
-/** "Los kostte dit ± €45": Listing Optimizer + Host Performance + een gewone set foto's (staffel geldt voor alle foto's). */
+/** "Los kostte dit ± €52": Listing Optimizer + Host Performance + een gewone set foto's (staffel geldt voor alle foto's). */
 export function prijsanker() {
   const a = TOOLS_CONFIG.verkoop.prijsanker;
   const fotos = berekenPrijs(a.fotosVoorbeeld).totaal;
