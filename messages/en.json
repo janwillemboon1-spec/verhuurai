@@ -105,5 +105,72 @@
     "terms": "Terms",
     "contact": "Contact",
     "copyright": "© {year} Host Boni — All rights reserved"
+  },
+  "ledenTools": {
+    "membersOnly": "Members only",
+    "slotTitel": "{tool} is for members",
+    "slotTekst": "This tool is part of the Superhost Community. Members use it for free, like all other HostBoni tools.",
+    "ingelogdAls": "You are logged in as {email}. This address is not (or no longer) registered as a member. Are you a member with another address? Log in with that one.",
+    "wordLid": "Join the Superhost Community →",
+    "meerOverCommunity": "More about the Superhost Community →",
+    "bekijkGratis": "See the free tools",
+    "terug": "← All member tools",
+    "nieuwVoorLeden": "New for members",
+    "kopNieuw": "New for members",
+    "openen": "Open →"
+  },
+  "reviewAntwoord": {
+    "titel": "Review reply",
+    "kaartTekst": "Paste a review and get a draft reply in your own voice. For positive and critical reviews.",
+    "intro": "Paste a guest review and get a draft reply in your own voice. You read it, adjust it and post it yourself.",
+    "reviewLabel": "The review",
+    "reviewPlaceholder": "Paste your guest's review here…",
+    "reviewHulp": "No need to include guest names.",
+    "kanaalLabel": "Platform",
+    "taalLabel": "Language of the reply",
+    "talen": {
+      "zelfde": "Same language as the review",
+      "nl": "Dutch",
+      "en": "English",
+      "de": "German"
+    },
+    "toonLabel": "Tone",
+    "tonen": {
+      "warm": "Warm",
+      "zakelijk": "Businesslike",
+      "kort": "Short"
+    },
+    "contextLabel": "Anything you want to mention? (optional)",
+    "contextPlaceholder": "For example: we have replaced the wifi. Boni only mentions what you write here.",
+    "naamLabel": "Your name under the reply (optional)",
+    "naamPlaceholder": "For example: Anna & Mark",
+    "stijlLabel": "Your writing style (optional)",
+    "stijlHulp": "Paste a reply you wrote yourself before. Boni will match your tone. This is only kept in this browser.",
+    "stijlPlaceholder": "Paste one of your earlier replies here…",
+    "maakConcept": "Write draft reply →",
+    "nogEenVersie": "Write a new version →",
+    "bezig": "Boni is writing…",
+    "privacy": "We do not store the review or your reply.",
+    "conceptTitel": "Your draft reply",
+    "soorten": {
+      "positief": "Positive review",
+      "gemengd": "Mixed review",
+      "negatief": "Critical review"
+    },
+    "tekens": "{aantal} characters",
+    "kopieer": "Copy reply",
+    "gekopieerd": "Copied ✓",
+    "naleesTip": "Read it before you post it: is everything correct and does it sound like you?",
+    "reviewRemoverTip": "Does this review seem to break the platform's rules? Check whether it can be removed with the",
+    "reviewRemoverLink": "Review Remover →",
+    "fouten": {
+      "reviewTeKort": "Paste a review first (at least a few words).",
+      "reviewTeLang": "That review is too long. Paste one at a time.",
+      "contextTeLang": "What you want to mention is too long. Keep it short.",
+      "stijlTeLang": "Your style example is too long. One earlier reply is enough.",
+      "ongeldig": "Something went wrong with your input. Please try again.",
+      "geweigerd": "Boni cannot write a reply to this review. Try a different text.",
+      "mislukt": "That did not work. Please try again in a minute."
+    }
   }
 }

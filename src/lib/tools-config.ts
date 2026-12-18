@@ -47,12 +47,27 @@ export const TOOLS_CONFIG = {
       "prijscalculator": "HostBoni: Prijscalculator gebruikt",
       "titelanalyse": "HostBoni: Titelanalyse gebruikt",
       "review-remover": "HostBoni: Review Remover gebruikt",
+      "review-antwoord": "HostBoni: Review-antwoord gebruikt",
+      "gastgids": "HostBoni: Gastgids gebruikt",
+      "prijsplan": "HostBoni: Prijsplan Airbnb gebruikt",
     } as Record<string, string>,
   },
   herinnering: {
     // Maandelijkse "opnieuw meten"-mail. Staat uit: mails naar echte leden pas na akkoord van Jan Willem.
     aan: false,
     naDagen: 30,
+  },
+  ledenTools: {
+    // Stap 3: nieuwe tools, eerst alleen voor leden (niet publiek, niet te koop).
+    // false = tool is weg: geen kaart, pagina geeft 404, API weigert.
+    reviewAntwoord: true,
+    gastgids: true,
+    prijsplan: true,
+    // AI-model voor de nieuwe ledentools. Eén plek om te wisselen.
+    model: "claude-opus-5-5",
+    // Rem op AI-kosten: zoveel AI-aanvragen per lid per dag over de nieuwe tools samen.
+    // Daarboven: vriendelijke melding "morgen weer". Los van de fair-use-melding per woning.
+    maxAiPerDag: 30,
   },
   startHier: {
     // [OPEN] Tekst en Huddle-link komen van Hugo.
@@ -66,7 +81,8 @@ export const TOOLS_CONFIG = {
 
 export type ToolNaam =
   | "listing-optimizer" | "host-performance" | "foto-optimizer"
-  | "prijscalculator" | "titelanalyse" | "review-remover";
+  | "prijscalculator" | "titelanalyse" | "review-remover"
+  | "review-antwoord" | "gastgids" | "prijsplan";
 
 export const KANALEN = [
   { waarde: "airbnb", label: "Airbnb" },

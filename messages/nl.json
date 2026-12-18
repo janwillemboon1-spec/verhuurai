@@ -105,5 +105,72 @@
     "terms": "Voorwaarden",
     "contact": "Contact",
     "copyright": "© {year} Host Boni — Alle rechten voorbehouden"
+  },
+  "ledenTools": {
+    "membersOnly": "Members only",
+    "slotTitel": "{tool} is er voor leden",
+    "slotTekst": "Deze tool zit in de Superhost Community. Als lid gebruik je hem gratis, net als alle andere tools van HostBoni.",
+    "ingelogdAls": "Je bent ingelogd als {email}. Dit adres staat niet (meer) als lid bij ons. Ben je lid met een ander adres? Log dan daarmee in.",
+    "wordLid": "Word lid van de Superhost Community →",
+    "meerOverCommunity": "Meer over de Superhost Community →",
+    "bekijkGratis": "Bekijk de gratis tools",
+    "terug": "← Alle ledentools",
+    "nieuwVoorLeden": "Nieuw voor leden",
+    "kopNieuw": "Nieuw voor leden",
+    "openen": "Openen →"
+  },
+  "reviewAntwoord": {
+    "titel": "Review-antwoord",
+    "kaartTekst": "Plak een review en krijg een concept-antwoord in jouw stem. Voor positieve én kritische reviews.",
+    "intro": "Plak een review van een gast en krijg een concept-antwoord in jouw stem. Je leest het na, past het aan en plaatst het zelf.",
+    "reviewLabel": "De review",
+    "reviewPlaceholder": "Plak hier de review van je gast…",
+    "reviewHulp": "Namen van gasten hoef je niet mee te plakken.",
+    "kanaalLabel": "Platform",
+    "taalLabel": "Taal van het antwoord",
+    "talen": {
+      "zelfde": "Zelfde taal als de review",
+      "nl": "Nederlands",
+      "en": "Engels",
+      "de": "Duits"
+    },
+    "toonLabel": "Toon",
+    "tonen": {
+      "warm": "Warm",
+      "zakelijk": "Zakelijk",
+      "kort": "Kort"
+    },
+    "contextLabel": "Wat wil je kwijt? (optioneel)",
+    "contextPlaceholder": "Bijvoorbeeld: de wifi is inmiddels vervangen. Boni noemt alleen wat jij hier zegt.",
+    "naamLabel": "Jouw naam onder het antwoord (optioneel)",
+    "naamPlaceholder": "Bijvoorbeeld: Anna & Mark",
+    "stijlLabel": "Jouw schrijfstijl (optioneel)",
+    "stijlHulp": "Plak een antwoord dat je eerder zelf schreef. Boni neemt je toon over. Dit blijft alleen in deze browser bewaard.",
+    "stijlPlaceholder": "Plak hier een eerder antwoord van jezelf…",
+    "maakConcept": "Maak concept-antwoord →",
+    "nogEenVersie": "Maak een nieuwe versie →",
+    "bezig": "Boni schrijft…",
+    "privacy": "We bewaren de review en je antwoord niet.",
+    "conceptTitel": "Je concept-antwoord",
+    "soorten": {
+      "positief": "Positieve review",
+      "gemengd": "Gemengde review",
+      "negatief": "Kritische review"
+    },
+    "tekens": "{aantal} tekens",
+    "kopieer": "Kopieer antwoord",
+    "gekopieerd": "Gekopieerd ✓",
+    "naleesTip": "Lees het na voordat je het plaatst: klopt alles en klinkt het als jij?",
+    "reviewRemoverTip": "Lijkt deze review tegen de regels van het platform in te gaan? Kijk dan of hij verwijderd kan worden met de",
+    "reviewRemoverLink": "Review Remover →",
+    "fouten": {
+      "reviewTeKort": "Plak eerst een review (minstens een paar woorden).",
+      "reviewTeLang": "Die review is te lang. Plak er één tegelijk.",
+      "contextTeLang": "Wat je kwijt wilt is te lang. Houd het kort.",
+      "stijlTeLang": "Je stijlvoorbeeld is te lang. Eén eerder antwoord is genoeg.",
+      "ongeldig": "Er ging iets mis met je invoer. Probeer het opnieuw.",
+      "geweigerd": "Boni kan bij deze review geen antwoord schrijven. Probeer het met een andere tekst.",
+      "mislukt": "Het lukte even niet. Probeer het over een minuut opnieuw."
+    }
   }
 }
