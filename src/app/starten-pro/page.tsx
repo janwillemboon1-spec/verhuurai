@@ -4,8 +4,15 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { createClient } from "@/lib/supabase/client";
+import { AlleenLeden } from "@/components/AlleenLeden";
+import { losseAankopenAan } from "@/lib/verkoop";
 
 export default function StartenProPage() {
+  if (!losseAankopenAan()) return <AlleenLeden tool="De Listing Optimizer Pro" />;
+  return <StartenProInhoud />;
+}
+
+function StartenProInhoud() {
   const router = useRouter();
   const [naam, setNaam] = useState("");
   const [email, setEmail] = useState("");

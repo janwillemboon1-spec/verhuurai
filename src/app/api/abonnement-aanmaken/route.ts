@@ -1,7 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
+import { alleenLedenBlokkade } from "@/lib/verkoop-server";
 
 export async function POST(request: Request) {
+  // Alleen voor leden: losse aankopen staan uit (tools-config.verkoop.losseAankopen)
+  const blokkade = alleenLedenBlokkade();
+  if (blokkade) return blokkade;
   try {
     const { airbnb_url, naam, voornaam, frequentie, interval, taal } = await request.json();
     const supabase = await createClient();

@@ -6,6 +6,8 @@ import { Suspense } from "react";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { createClient } from "@/lib/supabase/client";
 import { berekenPrijs, FOTO_MAX } from "@/lib/foto-optimizer/pricing";
+import { AlleenLeden } from "@/components/AlleenLeden";
+import { losseAankopenAan } from "@/lib/verkoop";
 
 const TOEGESTANE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_MB = 20;
@@ -16,6 +18,13 @@ interface FotoItem {
   bestand: File;
   preview: string;
   fout: string | null;
+}
+
+// Alleen voor leden: zonder ledentoken geen (betaalde) start meer.
+function FotoToegang() {
+  const searchParams = useSearchParams();
+  if (!losseAankopenAan() && !searchParams.get("community_token")) return <AlleenLeden tool="De Foto Optimizer" />;
+  return <FotoOptimizerInhoud />;
 }
 
 function FotoOptimizerInhoud() {
@@ -396,7 +405,7 @@ export default function FotoOptimizerPage() {
         <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
       </div>
     }>
-      <FotoOptimizerInhoud />
+      <FotoToegang />
     </Suspense>
   );
 }

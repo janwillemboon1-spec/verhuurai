@@ -1,8 +1,12 @@
 import { maakCheckoutSessie } from "@/lib/stripe";
 import { PAKKETTEN } from "@/types/rapport";
 import { NextResponse } from "next/server";
+import { alleenLedenBlokkade } from "@/lib/verkoop-server";
 
 export async function POST(request: Request) {
+  // Alleen voor leden: losse aankopen staan uit (tools-config.verkoop.losseAankopen)
+  const blokkade = alleenLedenBlokkade();
+  if (blokkade) return blokkade;
   try {
     const body = await request.json();
     const { pakketId, naam, email } = body;

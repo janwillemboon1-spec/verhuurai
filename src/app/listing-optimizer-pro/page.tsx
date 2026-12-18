@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { TOOLS_CONFIG } from "@/lib/tools-config";
+import { prijsTekst } from "@/lib/verkoop";
 
 export default function ListingOptimizerProPage() {
   return (
@@ -20,7 +21,7 @@ export default function ListingOptimizerProPage() {
                 Boni leest jouw advertentie automatisch in via de URL. Geen kopiëren, geen screenshots. Gewoon de URL invullen en binnen enkele minuten heb je een volledig rapport.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
-                <Link href="/starten-pro" className="btn-primary text-center">Analyse starten — €14,99</Link>
+                <Link href="/starten-pro" className="btn-primary text-center">{prijsTekst("Analyse starten — €14,99", "Alleen voor leden →")}</Link>
                 <Link href="/rapport/demo" className="btn-secondary text-center">Bekijk voorbeeldrapport</Link>
               </div>
             </div>
@@ -132,7 +133,7 @@ export default function ListingOptimizerProPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-primary mb-3">Simpele prijs</h2>
-            <p className="text-text-secondary text-lg">Eenmalige betaling. Geen abonnement.</p>
+            <p className="text-text-secondary text-lg">{prijsTekst("Eenmalige betaling. Geen abonnement.", "Alleen voor leden van de Superhost Community. Als lid gebruik je alle tools gratis.")}</p>
           </div>
           <div className="max-w-sm mx-auto">
             <div className="card p-8 text-center border-accent border-2 space-y-4">
@@ -140,8 +141,8 @@ export default function ListingOptimizerProPage() {
               <h3 className="font-display text-2xl font-bold text-primary">Listing Optimizer Pro</h3>
               <p className="text-text-secondary">Volledig rapport voor alle 12 onderdelen — automatisch ingelezen via jouw Airbnb URL.</p>
               <div className="py-4">
-                <p className="text-5xl font-bold text-accent">€14,99</p>
-                <p className="text-text-secondary text-sm mt-1">per analyse — eenmalig</p>
+                <p className="text-5xl font-bold text-accent">{prijsTekst("€14,99", "Gratis")}</p>
+                <p className="text-text-secondary text-sm mt-1">{prijsTekst("per analyse — eenmalig", "voor leden van de Superhost Community")}</p>
               </div>
               <Link href="/starten-pro" className="btn-primary w-full text-center block">Analyse starten →</Link>
               <Link href="/rapport/demo" className="w-full text-center block text-sm border border-accent/40 text-accent font-semibold px-4 py-3 rounded-xl hover:bg-accent/5 transition-colors">
@@ -172,7 +173,7 @@ export default function ListingOptimizerProPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/rapport/demo" className="btn-secondary text-center">Voorbeeldrapport bekijken</Link>
-            <Link href="/starten-pro" className="btn-primary text-center">Analyse starten — €14,99</Link>
+            <Link href="/starten-pro" className="btn-primary text-center">{prijsTekst("Analyse starten — €14,99", "Alleen voor leden →")}</Link>
           </div>
         </div>
       </section>

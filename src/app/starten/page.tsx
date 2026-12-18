@@ -4,6 +4,8 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { createClient } from "@/lib/supabase/client";
+import { AlleenLeden } from "@/components/AlleenLeden";
+import { losseAankopenAan } from "@/lib/verkoop";
 
 function StartenForm() {
   const searchParams = useSearchParams();
@@ -152,6 +154,7 @@ function StartenForm() {
 }
 
 export default function StartenPage() {
+  if (!losseAankopenAan()) return <AlleenLeden tool="De Listing Optimizer" />;
   return (
     <Suspense fallback={
       <div className="min-h-screen bg-background flex items-center justify-center">

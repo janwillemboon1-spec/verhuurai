@@ -1,0 +1,278 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { KANALEN, TOOLS_CONFIG, kanaalNaam } from "@/lib/tools-config";
+import { MEET_TYPES, standPerType, volgendeStap, type MeetType, type Meting } from "@/lib/woning-scores";
+
+export interface DashboardWoning {
+  id: string;
+  naam: string;
+  kanaal: string;
+  url: string | null;
+}
+
+const TYPE_INFO: Record<MeetType, { label: string; tool: string; uitleg: string }> = {
+  advertentie: { label: "Advertentie", tool: "Listing Optimizer", uitleg: "Hoe sterk je titel, tekst en opbouw zijn" },
+  reviews: { label: "Reviews", tool: "Host Performance Audit", uitleg: "Aandeel positieve reviews" },
+  prijzen: { label: "Prijzen", tool: "Prijscalculator", uitleg: "Je prijsplan per seizoen" },
+};
+
+const datum = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
+
+function rapportLink(m: Meting): string | null {
+  if (!m.rapport_id) return null;
+  if (m.rapport_tabel === "listing_rapporten") return `/dashboard/listing-rapporten/${m.rapport_id}`;
+  if (m.rapport_tabel === "rapporten") return `/dashboard/rapporten/${m.rapport_id}`;
+  if (m.rapport_tabel === "prijscalculator_rapporten") return `/prijscalculator/resultaat/${m.rapport_id}`;
+  return null;
+}
+
+export function LedenDashboard({
+  tag,
+  woningen: startWoningen,
+  metingen,
+  gebruik,
+}: {
+  tag: string | null;
+  woningen: DashboardWoning[];
+  metingen: Meting[];
+  gebruik: { totaal: number; perWoning: Record<string, number> };
+}) {
+  const grens = TOOLS_CONFIG.fairUse.perWoningPerMaand;
+  const [woningen, setWoningen] = useState(startWoningen);
+  const [nieuw, setNieuw] = useState({ naam: "", kanaal: "airbnb", url: "" });
+  const [toonFormulier, setToonFormulier] = useState(startWoningen.length === 0);
+  const [bezig, setBezig] = useState<string | null>(null);
+  const [melding, setMelding] = useState<{ woningId: string; tekst: string; verder: string } | null>(null);
+  const [fout, setFout] = useState<string | null>(null);
+  const [gedeeld, setGedeeld] = useState(false);
+
+  useEffect(() => setGedeeld(localStorage.getItem("hb-starthier-delen") === "1"), []);
+
+  const toolGebruikt = gebruik.totaal > 0 || metingen.length > 0;
+  const toonStartHier = !(toolGebruikt && gedeeld);
+
+  const voegToe = async () => {
+    if (!nieuw.naam.trim()) return;
+    setBezig("nieuw");
+    setFout(null);
+    try {
+      const res = await fetch("/api/woningen", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nieuw),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setWoningen((w) => [...w, data.woning]);
+      setNieuw({ naam: "", kanaal: "airbnb", url: "" });
+      setToonFormulier(false);
+    } catch (err: any) {
+      setFout(err?.message || "Opslaan mislukt");
+    }
+    setBezig(null);
+  };
+
+  const verberg = async (id: string) => {
+    if (!confirm("Deze woning verbergen? Je rapporten blijven bewaard.")) return;
+    await fetch("/api/woningen", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, gearchiveerd: true }),
+    });
+    setWoningen((w) => w.filter((x) => x.id !== id));
+  };
+
+  const meet = async (woning: DashboardWoning, type: MeetType) => {
+    setFout(null);
+    if (type === "prijzen") {
+      window.location.href = `/prijscalculator?woning=${woning.id}`;
+      return;
+    }
+    if (type === "reviews") {
+      const q = new URLSearchParams({ tool: "hp", woning: woning.id, naam: woning.naam, kanaal: woning.kanaal });
+      if (woning.url) q.set("url", woning.url);
+      window.location.href = `/community?${q}`;
+      return;
+    }
+    setBezig(`${woning.id}-${type}`);
+    try {
+      const res = await fetch("/api/community/start-lo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ woning_id: woning.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      const verder = `/analyseer/${data.sessieId}`;
+      if (data.fairUse) {
+        setMelding({ woningId: woning.id, tekst: data.fairUse, verder });
+        setBezig(null);
+        return;
+      }
+      window.location.href = verder;
+    } catch (err: any) {
+      setFout(err?.message || "Starten mislukt");
+      setBezig(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Lidbanner */}
+      <div className="card p-5 bg-success/5 border-success/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p className="font-semibold text-primary">
+            Je bent lid: alle tools zijn gratis voor je{tag ? <span className="ml-2 text-xs font-semibold bg-accent/10 text-accent px-2 py-0.5 rounded-full align-middle">{tag}</span> : null}
+          </p>
+          <p className="text-sm text-text-secondary mt-1">
+            Deze maand {gebruik.totaal === 1 ? "1 keer" : `${gebruik.totaal} keer`} een tool gebruikt. Afspraak: ongeveer {grens} keer per woning per maand.
+          </p>
+        </div>
+        <Link href="/community" className="btn-primary text-sm text-center shrink-0">Alle tools →</Link>
+      </div>
+
+      {/* Start hier */}
+      {toonStartHier && (
+        <div className="card p-5 space-y-3">
+          <h2 className="font-display text-xl text-primary">Start hier</h2>
+          <p className="text-sm text-text-secondary">Twee stappen voor je eerste week.</p>
+          <ul className="space-y-2">
+            {TOOLS_CONFIG.startHier.stappen.map((s) => {
+              const klaar = s.id === "tool" ? toolGebruikt : gedeeld;
+              return (
+                <li key={s.id} className="flex items-start gap-3 text-sm">
+                  {s.id === "delen" ? (
+                    <input
+                      type="checkbox"
+                      checked={gedeeld}
+                      onChange={(e) => { setGedeeld(e.target.checked); localStorage.setItem("hb-starthier-delen", e.target.checked ? "1" : "0"); }}
+                      className="mt-0.5 h-4 w-4 accent-[var(--color-accent,#FF6B6B)]"
+                      aria-label={s.tekst}
+                    />
+                  ) : (
+                    <span className={`mt-0.5 h-4 w-4 rounded border flex items-center justify-center text-[10px] ${klaar ? "bg-success border-success text-white" : "border-border"}`}>{klaar ? "✓" : ""}</span>
+                  )}
+                  <span className={klaar ? "text-text-secondary line-through" : "text-primary"}>
+                    {s.tekst}
+                    {s.id === "delen" && TOOLS_CONFIG.startHier.huddleUrl && (
+                      <> · <a href={TOOLS_CONFIG.startHier.huddleUrl} className="text-accent hover:underline" target="_blank" rel="noreferrer">Naar de community</a></>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {/* Mijn woningen */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display text-xl text-primary">Mijn woningen</h2>
+          {!toonFormulier && (
+            <button onClick={() => setToonFormulier(true)} className="btn-secondary text-xs py-1.5 px-3">+ Woning toevoegen</button>
+          )}
+        </div>
+
+        {fout && <p className="text-sm text-danger">{fout}</p>}
+
+        {toonFormulier && (
+          <div className="card p-5 space-y-3">
+            <p className="text-sm text-text-secondary">
+              Voeg je woning toe. Daarna meet je per woning je advertentie, reviews en prijzen, en zie je hoe ze veranderen.
+            </p>
+            <input className="input" placeholder="Naam van de woning" value={nieuw.naam} onChange={(e) => setNieuw({ ...nieuw, naam: e.target.value })} />
+            <select className="input" value={nieuw.kanaal} onChange={(e) => setNieuw({ ...nieuw, kanaal: e.target.value })}>
+              {KANALEN.map((k) => <option key={k.waarde} value={k.waarde}>{k.label}</option>)}
+            </select>
+            <input className="input" placeholder="Link naar je advertentie (optioneel)" value={nieuw.url} onChange={(e) => setNieuw({ ...nieuw, url: e.target.value })} />
+            <div className="flex gap-2">
+              <button onClick={voegToe} disabled={!nieuw.naam.trim() || bezig === "nieuw"} className={`btn-primary text-sm ${!nieuw.naam.trim() ? "opacity-40 cursor-not-allowed" : ""}`}>
+                {bezig === "nieuw" ? "Opslaan..." : "Woning opslaan"}
+              </button>
+              {woningen.length > 0 && (
+                <button onClick={() => setToonFormulier(false)} className="btn-secondary text-sm">Annuleren</button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {woningen.map((w) => {
+          const stand = standPerType(metingen.filter((m) => m.woning_id === w.id));
+          const volgende = volgendeStap(stand);
+          const keerDezeMaand = gebruik.perWoning[w.id] || 0;
+          return (
+            <div key={w.id} className="card p-5 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-display text-lg text-primary truncate">{w.naam}</h3>
+                  <p className="text-xs text-text-secondary">
+                    {kanaalNaam(w.kanaal)} · deze maand {keerDezeMaand} van ± {grens} keer gebruikt
+                  </p>
+                </div>
+                <button onClick={() => verberg(w.id)} className="text-xs text-text-secondary hover:underline shrink-0">Verbergen</button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {MEET_TYPES.map((type) => {
+                  const s = stand[type];
+                  const link = s.laatste ? rapportLink(s.laatste) : null;
+                  return (
+                    <div key={type} className="rounded-xl border border-border p-3 space-y-1">
+                      <p className="text-xs font-semibold text-text-secondary uppercase">{TYPE_INFO[type].label}</p>
+                      {s.laatste ? (
+                        <>
+                          <p className="text-2xl font-bold text-primary">
+                            {s.laatste.score != null ? s.laatste.score : "✓"}
+                            {s.laatste.score != null && <span className="text-sm font-normal text-text-secondary">/100</span>}
+                            {s.trend != null && s.trend !== 0 && (
+                              <span className={`ml-2 text-sm font-semibold ${s.trend > 0 ? "text-success" : "text-danger"}`}>
+                                {s.trend > 0 ? "▲" : "▼"} {Math.abs(s.trend)}
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-xs text-text-secondary">
+                            {s.laatste.score == null ? "Plan gemaakt op " : "Gemeten op "}{datum(s.laatste.gemeten_op)}
+                            {link && <> · <a href={link} className="text-accent hover:underline">rapport</a></>}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-sm text-text-secondary py-1">{TYPE_INFO[type].uitleg}. Nog niet gemeten.</p>
+                      )}
+                      <button
+                        onClick={() => meet(w, type)}
+                        disabled={bezig === `${w.id}-${type}`}
+                        className="text-xs font-semibold text-accent hover:underline disabled:opacity-40"
+                      >
+                        {bezig === `${w.id}-${type}` ? "Starten..." : s.laatste ? "Opnieuw meten →" : "Nu meten →"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {melding?.woningId === w.id && (
+                <div className="bg-warning/10 border border-warning/20 rounded-xl p-3 text-sm text-primary space-y-2">
+                  <p>{melding.tekst}</p>
+                  <a href={melding.verder} className="btn-secondary text-xs inline-block">Toch starten →</a>
+                </div>
+              )}
+
+              <div className="bg-background rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p className="text-sm text-primary">
+                  <span className="font-semibold">Volgende stap:</span> {TYPE_INFO[volgende.type].tool}{" "}
+                  <span className="text-text-secondary">({volgende.reden})</span>
+                </p>
+                <button onClick={() => meet(w, volgende.type)} className="btn-primary text-xs py-1.5 px-3 shrink-0">
+                  Start {TYPE_INFO[volgende.type].tool} →
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

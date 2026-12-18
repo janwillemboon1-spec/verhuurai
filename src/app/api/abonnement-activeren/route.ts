@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { NextResponse } from "next/server";
+import { losseAankopenAan } from "@/lib/verkoop";
 
 export async function POST(request: Request) {
   try {
@@ -23,6 +24,19 @@ export async function POST(request: Request) {
         .eq("stripe_session_id", stripe_session_id)
         .maybeSingle();
       if (!abo) return NextResponse.json({ error: "Niet geautoriseerd" }, { status: 401 });
+    }
+
+    // Alleen voor leden: geen nieuwe abonnementen meer. Wie al een lopend abonnement heeft, mag het aanpassen.
+    if (!losseAankopenAan()) {
+      const { data: huidig } = await admin
+        .from("abonnementen")
+        .select("status, frequentie")
+        .eq("id", abonnementId)
+        .maybeSingle();
+      const loopt = huidig?.status === "active" && (huidig.frequentie === "weekly" || huidig.frequentie === "monthly");
+      if (!loopt) {
+        return NextResponse.json({ error: "Nieuwe abonnementen zijn niet meer mogelijk. HostBoni is er nu voor leden.", alleenLeden: true }, { status: 403 });
+      }
     }
 
     const nu = new Date();

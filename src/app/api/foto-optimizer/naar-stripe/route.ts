@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { berekenPrijsInCenten } from "@/lib/foto-optimizer/pricing";
 import { stripe } from "@/lib/stripe";
 import { verifieerCommunityToken } from "@/lib/community-tokens";
+import { alleenLedenBlokkade } from "@/lib/verkoop-server";
 
 export async function POST(request: Request) {
   try {
@@ -34,6 +35,10 @@ export async function POST(request: Request) {
         stripeUrl: `${baseUrl}/photo-optimizer/succes?sessie_id=${sessieId}`,
       });
     }
+
+    // Alleen voor leden: geen losse aankoop meer
+    const blokkade = alleenLedenBlokkade();
+    if (blokkade) return blokkade;
 
     // Test-bypass: sla Stripe over en markeer direct als betaald
     if (process.env.FOTO_TEST_MODE === "true") {

@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
-  const { voornaam, email, locatie, land, basisprijs, minNachten, jaar, resultaat, marketingToestemming, marketingToestemmingTekst } = await request.json();
+  const { voornaam, email, locatie, land, basisprijs, minNachten, jaar, resultaat, marketingToestemming, marketingToestemmingTekst, woning_id } = await request.json();
   const admin = createAdminClient();
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.hostboni.com";
 
@@ -36,6 +36,24 @@ export async function POST(request: Request) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  // Dashboard: gebruik van leden vastleggen, en een meting als het vanuit "Mijn woning" kwam.
+  // Alleen voor de ingelogde eigenaar van de woning; faalt stil.
+  try {
+    const { haalLidStatus } = await import("@/lib/leden");
+    const lid = await haalLidStatus();
+    if (lid.status === "lid") {
+      const { eigenWoning, registreerMeting } = await import("@/lib/woningen");
+      const { logGebruik } = await import("@/lib/gebruik");
+      const woning = woning_id ? await eigenWoning(lid.userId, woning_id) : null;
+      await logGebruik({ userId: lid.userId, email: lid.email, tool: "prijscalculator", woningId: woning?.id });
+      if (woning) {
+        await registreerMeting({ woningId: woning.id, userId: lid.userId, type: "prijzen", rapportTabel: "prijscalculator_rapporten", rapportId: data.id });
+      }
+    }
+  } catch (err) {
+    console.error("[prijscalculator] dashboard-koppeling mislukt:", err);
+  }
 
   // Email versturen als adres opgegeven
   if (email && email.includes("@")) {

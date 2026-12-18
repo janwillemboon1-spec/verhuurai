@@ -202,6 +202,10 @@ export async function POST(request: Request) {
       throw new Error("Rapport opslaan mislukt: " + insertError?.message);
     }
 
+    // Gebruik vastleggen als het een lid is (dashboard/meten). Faalt stil.
+    const { logAlsLid } = await import("@/lib/gebruik");
+    await logAlsLid("review-remover");
+
     return NextResponse.json({
       id: rapport.id,
       verdict: parsed.verdict,

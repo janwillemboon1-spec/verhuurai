@@ -3,10 +3,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { haalLidStatus } from "@/lib/leden";
 import { verifieerCommunityToken } from "@/lib/community-tokens";
 import { KANALEN, TOOLS_CONFIG } from "@/lib/tools-config";
+import { eigenWoning } from "@/lib/woningen";
+import { fairUseMelding, logGebruik } from "@/lib/gebruik";
 
 export async function POST(request: Request) {
   try {
-    const { token, airbnb_url, listing_naam, voornaam, taal, invoer, kanaal } = await request.json();
+    const { token, airbnb_url, listing_naam, voornaam, taal, invoer, kanaal, woning_id } = await request.json();
 
     // Ledenrechten alleen voor een ingelogd, actief lid. Het token moet ook van dit lid zijn.
     const lid = await haalLidStatus();
@@ -34,6 +36,7 @@ export async function POST(request: Request) {
       ? (KANALEN.some((k) => k.waarde === kanaal) ? kanaal : "anders")
       : "airbnb";
 
+    const woning = woning_id ? await eigenWoning(lid.userId, woning_id) : null;
     const admin = createAdminClient();
 
     // Voorkom duplicaten: check of er al een abonnement is met dit token
@@ -58,7 +61,8 @@ export async function POST(request: Request) {
       stripe_session_id: token,
     };
     // Kanaal/invoer alleen meesturen bij plan B, zodat de gewone route niet afhangt van de nieuwe kolommen.
-    const rij = handmatig ? { ...basis, kanaal: kanaalWaarde, invoer: "handmatig" } : basis;
+    const metPlanB = handmatig ? { ...basis, kanaal: kanaalWaarde, invoer: "handmatig" } : basis;
+    const rij = woning ? { ...metPlanB, woning_id: woning.id } : metPlanB;
 
     const { data: abo, error } = await admin.from("abonnementen").insert(rij).select().single();
 
@@ -67,7 +71,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Abonnement aanmaken mislukt" }, { status: 500 });
     }
 
-    return NextResponse.json({ abonnementId: abo.id, token });
+    await logGebruik({ userId: lid.userId, email: lid.email, tool: "host-performance", woningId: woning?.id });
+    return NextResponse.json({ abonnementId: abo.id, token, fairUse: await fairUseMelding(lid.userId, woning?.id) });
   } catch (error) {
     console.error("Community start-hp fout:", error);
     return NextResponse.json({ error: "Er ging iets mis" }, { status: 500 });

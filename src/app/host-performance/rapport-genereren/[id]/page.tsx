@@ -6,6 +6,7 @@ import { BoniAvatar } from "@/components/BoniAvatar";
 import { CopyButton } from "@/components/CopyButton";
 import { DeelModal } from "@/components/DeelModal";
 import { SuperhostTracker } from "@/components/SuperhostTracker";
+import { losseAankopenAan } from "@/lib/verkoop";
 
 const BERICHTEN = [
   "Boni haalt jouw reviews op...",
@@ -273,7 +274,7 @@ function RapportGenereerenInhoud() {
         )}
 
         {/* CTA abonnement (niet bij zelf aangeleverde reviews: automatisch ophalen kan dan niet) */}
-        {!handmatig && <div className="card p-8 bg-primary border-0 text-center space-y-4">
+        {!handmatig && losseAankopenAan() && <div className="card p-8 bg-primary border-0 text-center space-y-4">
           <h2 className="font-display text-2xl text-white">
             Dit was je gratis rapport. Wil je dit automatisch blijven ontvangen?
           </h2>

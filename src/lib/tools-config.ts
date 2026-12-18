@@ -20,8 +20,54 @@ export const TOOLS_CONFIG = {
   leden: {
     // Hoe lang een ledentoken (voor de foto-optimizer en start-hp) geldig is.
     tokenGeldigUren: 2,
+    // [OPEN] Actuele ledenprijs (bron: brein Jarvis, 16-12-2026). Laat Jan Willem bevestigen.
+    prijsPerMaand: 39,
+    prijsPerJaar: 350,
+    // [OPEN] Link naar de aanmeldpagina van de Superhost Community (Hugo).
+    // Leeg = knop "Word lid" verwijst naar contact (zie AlleenLeden).
+    lidWordenUrl: "",
+  },
+  verkoop: {
+    // Besluit Jan Willem 18-12-2026: HostBoni alleen voor leden, geen losse aankopen meer.
+    // false = afrekenen staat uit (routes bestaan nog, geven 403). Zet op true om terug te gaan.
+    losseAankopen: false,
+    // Losse prijzen van vroeger, alleen voor het prijsanker ("los kostte dit ± €45").
+    prijsanker: { listingOptimizer: 14.99, hostPerformance: 7.99, fotosVoorbeeld: 15 },
+  },
+  fairUse: {
+    // [OPEN] Grens per woning per maand (na de cijfers van Bram). Boven de grens: vriendelijke melding, geen blokkade.
+    perWoningPerMaand: 10,
+  },
+  activeCampaign: {
+    // Tag per gebruikte tool naar ActiveCampaign. Staat uit tot Emma de namen geeft. [OPEN]
+    tagsAan: false,
+    tags: {
+      "listing-optimizer": "HostBoni: Listing Optimizer gebruikt",
+      "host-performance": "HostBoni: Host Performance gebruikt",
+      "foto-optimizer": "HostBoni: Foto Optimizer gebruikt",
+      "prijscalculator": "HostBoni: Prijscalculator gebruikt",
+      "titelanalyse": "HostBoni: Titelanalyse gebruikt",
+      "review-remover": "HostBoni: Review Remover gebruikt",
+    } as Record<string, string>,
+  },
+  herinnering: {
+    // Maandelijkse "opnieuw meten"-mail. Staat uit: mails naar echte leden pas na akkoord van Jan Willem.
+    aan: false,
+    naDagen: 30,
+  },
+  startHier: {
+    // [OPEN] Tekst en Huddle-link komen van Hugo.
+    huddleUrl: "",
+    stappen: [
+      { id: "tool", tekst: "Gebruik één tool voor je woning" },
+      { id: "delen", tekst: "Deel je resultaat in de community en vraag om feedback" },
+    ],
   },
 } as const;
+
+export type ToolNaam =
+  | "listing-optimizer" | "host-performance" | "foto-optimizer"
+  | "prijscalculator" | "titelanalyse" | "review-remover";
 
 export const KANALEN = [
   { waarde: "airbnb", label: "Airbnb" },

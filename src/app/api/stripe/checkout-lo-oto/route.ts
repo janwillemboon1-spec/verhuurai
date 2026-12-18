@@ -1,6 +1,7 @@
 import { stripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
+import { alleenLedenBlokkade } from "@/lib/verkoop-server";
 
 declare global {
   var sessies: Map<string, any>;
@@ -8,6 +9,9 @@ declare global {
 if (!global.sessies) global.sessies = new Map();
 
 export async function POST(request: Request) {
+  // Alleen voor leden: losse aankopen staan uit (tools-config.verkoop.losseAankopen)
+  const blokkade = alleenLedenBlokkade();
+  if (blokkade) return blokkade;
   try {
     const { naam, email } = await request.json();
 

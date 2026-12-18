@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { TestimonialCarousel } from "@/components/TestimonialCarousel";
+import { prijsTekst } from "@/lib/verkoop";
 
 export default function HomePage() {
   return (
@@ -71,14 +72,14 @@ export default function HomePage() {
                 Boni analyseert alle 12 onderdelen van jouw advertentie en geeft je een score, concrete verbeterpunten en kant-en-klare herschreven teksten.
               </p>
               <ul className="space-y-2 mb-6">
-                {["Score per onderdeel", "Herschreven teksten met kopieerknop", "Actieplan: vandaag, deze week, deze maand", "Eenmalige betaling — geen abonnement"].map((item) => (
+                {["Score per onderdeel", "Herschreven teksten met kopieerknop", "Actieplan: vandaag, deze week, deze maand", prijsTekst("Eenmalige betaling — geen abonnement", "Gratis voor leden van de Superhost Community")].map((item) => (
                   <li key={item} className="flex items-center gap-2 text-sm text-text-secondary">
                     <span className="text-success font-bold">✓</span>{item}
                   </li>
                 ))}
               </ul>
               <div className="border-t border-border pt-4 space-y-3 mt-auto">
-                <p className="text-accent font-bold text-xl">€14,99 — eenmalig</p>
+                <p className="text-accent font-bold text-xl">{prijsTekst("€14,99 — eenmalig")}</p>
                 <div className="grid grid-cols-2 gap-3">
                   <Link href="/gratis" className="btn-secondary text-[11px] text-center flex items-center justify-center py-3 whitespace-nowrap">Gratis proberen</Link>
                   <Link href="/listing-optimizer" className="btn-primary text-[11px] text-center flex items-center justify-center py-3 whitespace-nowrap">Meer info →</Link>
@@ -100,14 +101,14 @@ export default function HomePage() {
                 Boni analyseert al jouw reviews en geeft je een helder rapport met sentimenttrend, terugkerende punten, concrete verbeterpunten en kant-en-klare reacties.
               </p>
               <ul className="space-y-2 mb-6">
-                {["Automatisch alle reviews analyseren", "Sentimenttrend + terugkerende punten", "Verbeterpunten + kant-en-klare reacties", "Eenmalige betaling — geen abonnement"].map((item) => (
+                {["Automatisch alle reviews analyseren", "Sentimenttrend + terugkerende punten", "Verbeterpunten + kant-en-klare reacties", prijsTekst("Eenmalige betaling — geen abonnement", "Gratis voor leden van de Superhost Community")].map((item) => (
                   <li key={item} className="flex items-center gap-2 text-sm text-text-secondary">
                     <span className="text-success font-bold">✓</span>{item}
                   </li>
                 ))}
               </ul>
               <div className="border-t border-border pt-4 space-y-3 mt-auto">
-                <p className="text-accent font-bold text-xl">€7,99 — eenmalig</p>
+                <p className="text-accent font-bold text-xl">{prijsTekst("€7,99 — eenmalig")}</p>
                 <div className="grid grid-cols-2 gap-3">
                   <Link href="/host-performance/aanmelden?type=eenmalig" className="btn-primary text-[11px] text-center flex items-center justify-center py-3 whitespace-nowrap">Rapport aanvragen</Link>
                   <Link href="/host-performance" className="btn-secondary text-[11px] text-center flex items-center justify-center py-3 whitespace-nowrap">Meer info →</Link>
@@ -152,14 +153,14 @@ export default function HomePage() {
                 Boni verbetert jouw advertentie foto's automatisch naar professionele kwaliteit. Betere helderheid, scherpte en witbalans — klaar in minuten.
               </p>
               <ul className="space-y-2 mb-6">
-                {["Automatische beeldverbetering per foto", "Helderheid, scherpte & witbalans", "Download als zip-bestand", "Eenmalige betaling — geen abonnement"].map((item) => (
+                {["Automatische beeldverbetering per foto", "Helderheid, scherpte & witbalans", "Download als zip-bestand", prijsTekst("Eenmalige betaling — geen abonnement", "Gratis voor leden van de Superhost Community")].map((item) => (
                   <li key={item} className="flex items-center gap-2 text-sm text-text-secondary">
                     <span className="text-success font-bold">✓</span>{item}
                   </li>
                 ))}
               </ul>
               <div className="border-t border-border pt-4 space-y-3 mt-auto">
-                <p className="text-accent font-bold text-xl">Vanaf €1,49 per foto</p>
+                <p className="text-accent font-bold text-xl">{prijsTekst("Vanaf €1,49 per foto")}</p>
                 <div className="grid grid-cols-2 gap-3">
                   <Link href="/photo-optimizer/starten" className="btn-primary text-[11px] text-center flex items-center justify-center py-3 whitespace-nowrap">Foto's uploaden</Link>
                   <Link href="/photo-optimizer" className="btn-secondary text-[11px] text-center flex items-center justify-center py-3 whitespace-nowrap">Meer info →</Link>

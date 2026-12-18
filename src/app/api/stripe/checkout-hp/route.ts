@@ -1,7 +1,11 @@
 import { stripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
+import { alleenLedenBlokkade } from "@/lib/verkoop-server";
 
 export async function POST(request: Request) {
+  // Alleen voor leden: losse aankopen staan uit (tools-config.verkoop.losseAankopen)
+  const blokkade = alleenLedenBlokkade();
+  if (blokkade) return blokkade;
   try {
     const { airbnb_url, listing_naam, voornaam, email, taal } = await request.json();
 

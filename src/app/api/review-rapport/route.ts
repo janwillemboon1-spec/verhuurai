@@ -143,6 +143,15 @@ export async function POST(request: Request) {
       .select()
       .single();
 
+    // Dashboard: meting bij de woning
+    if (nieuwRapport && (abo as any).woning_id) {
+      const { registreerMeting } = await import("@/lib/woningen");
+      await registreerMeting({
+        woningId: (abo as any).woning_id, userId: abo.user_id, type: "reviews",
+        rapportJson: rapport, rapportTabel: "rapporten", rapportId: nieuwRapport.id,
+      });
+    }
+
     // Email ophalen via user_id
     let emailGebruiker = user?.email || null;
     if (!emailGebruiker && abo.user_id) {

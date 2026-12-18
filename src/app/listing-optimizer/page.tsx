@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { TestimonialCarousel } from "@/components/TestimonialCarousel";
+import { prijsTekst } from "@/lib/verkoop";
 
 export default function ListingOptimizerPage() {
   return (
@@ -19,7 +20,7 @@ export default function ListingOptimizerPage() {
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
                 <Link href="/gratis" className="btn-secondary text-center">Gratis proberen (alleen titel)</Link>
-                <Link href="/starten" className="btn-primary text-center">Volledig rapport — €14,99</Link>
+                <Link href="/starten" className="btn-primary text-center">{prijsTekst("Volledig rapport — €14,99", "Alleen voor leden →")}</Link>
               </div>
             </div>
             <div className="flex justify-center flex-shrink-0">
@@ -120,7 +121,7 @@ export default function ListingOptimizerPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-primary mb-3">Simpele prijs</h2>
-            <p className="text-text-secondary text-lg">Eenmalige betaling per analyse. Geen abonnement, geen verborgen kosten.</p>
+            <p className="text-text-secondary text-lg">{prijsTekst("Eenmalige betaling per analyse. Geen abonnement, geen verborgen kosten.", "Alleen voor leden van de Superhost Community. Als lid gebruik je alle tools gratis.")}</p>
           </div>
           <div className="max-w-sm mx-auto">
             <div className="card p-8 text-center border-accent border-2 space-y-4">
@@ -128,8 +129,8 @@ export default function ListingOptimizerPage() {
               <h3 className="font-display text-2xl font-bold text-primary">Volledige advertentie-analyse</h3>
               <p className="text-text-secondary">Score, verbeterpunten en herschreven teksten voor alle 12 onderdelen van jouw advertentie.</p>
               <div className="py-4">
-                <p className="text-5xl font-bold text-accent">€14,99</p>
-                <p className="text-text-secondary text-sm mt-1">per analyse — eenmalig</p>
+                <p className="text-5xl font-bold text-accent">{prijsTekst("€14,99", "Gratis")}</p>
+                <p className="text-text-secondary text-sm mt-1">{prijsTekst("per analyse — eenmalig", "voor leden van de Superhost Community")}</p>
               </div>
               <Link href="/starten" className="btn-primary w-full text-center block">Analyse starten →</Link>
               <Link href="/gratis" className="btn-secondary w-full text-center block text-sm">Eerst gratis proberen (alleen titel)</Link>
@@ -153,7 +154,7 @@ export default function ListingOptimizerPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/gratis" className="btn-secondary text-center">Gratis proberen</Link>
-            <Link href="/starten" className="btn-primary text-center">Volledig rapport — €14,99</Link>
+            <Link href="/starten" className="btn-primary text-center">{prijsTekst("Volledig rapport — €14,99", "Alleen voor leden →")}</Link>
           </div>
         </div>
       </section>

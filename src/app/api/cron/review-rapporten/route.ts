@@ -3,6 +3,7 @@ import { buildReviewRapportPrompt } from "@/lib/review-rapport-prompt";
 import { buildReviewRapportEmail } from "@/lib/review-rapport-email";
 import { filterReviews, formateerGefilterd } from "@/lib/filter-reviews";
 import { syncCommunityLeden } from "@/lib/sync-community-leden";
+import { stuurHerinneringen } from "@/lib/herinneringen";
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { Resend } from "resend";
@@ -55,6 +56,15 @@ export async function GET(request: Request) {
     communitySyncResultaat = "mislukt";
   }
 
+  // Maandelijkse "opnieuw meten"-mail (staat uit tot akkoord; zie tools-config.herinnering)
+  let herinneringResultaat: string;
+  try {
+    herinneringResultaat = await stuurHerinneringen(baseUrl);
+  } catch (err) {
+    console.error("Cron: herinneringen mislukt:", err);
+    herinneringResultaat = "mislukt";
+  }
+
   // Haal alle actieve abonnementen op waarvan het tijd is voor een rapport
   const { data: abonnementen, error } = await supabase
     .from("abonnementen")
@@ -68,7 +78,7 @@ export async function GET(request: Request) {
   }
 
   if (!abonnementen || abonnementen.length === 0) {
-    return NextResponse.json({ verwerkt: 0, bericht: "Geen abonnementen te verwerken", community_sync: communitySyncResultaat });
+    return NextResponse.json({ verwerkt: 0, bericht: "Geen abonnementen te verwerken", community_sync: communitySyncResultaat, herinneringen: herinneringResultaat });
   }
 
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
@@ -187,5 +197,6 @@ export async function GET(request: Request) {
     resultaten,
     tijdstip: nu.toISOString(),
     community_sync: communitySyncResultaat,
+    herinneringen: herinneringResultaat,
   });
 }

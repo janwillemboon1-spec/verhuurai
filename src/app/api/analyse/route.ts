@@ -180,6 +180,15 @@ Hier is de volledige Airbnb-advertentie van ${formData.hostNaam} om te analysere
         airbnb_url: airbnbUrl,
       }).select().single();
 
+      // Dashboard: meting bij de woning (alleen als het lid vanuit "Mijn woning" startte)
+      if (opgeslagenRapport && sessie?.woningId && sessie?.userId) {
+        const { registreerMeting } = await import("@/lib/woningen");
+        await registreerMeting({
+          woningId: sessie.woningId, userId: sessie.userId, type: "advertentie",
+          rapportJson: rapport, rapportTabel: "listing_rapporten", rapportId: opgeslagenRapport.id,
+        });
+      }
+
       if (opgeslagenRapport) {
         global.rapporten.set(sessieId, {
           ...global.rapporten.get(sessieId),

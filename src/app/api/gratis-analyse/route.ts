@@ -55,6 +55,8 @@ export async function POST(request: Request) {
     // Opslaan in Supabase (fire-and-forget, blokkeer response niet)
     try {
       const admin = createAdminClient();
+      const { logAlsLid } = await import("@/lib/gebruik");
+      await logAlsLid("titelanalyse");
       await admin.from("gratis_rapporten").insert({
         naam: naam?.trim() || null,
         email: email?.trim() || null,

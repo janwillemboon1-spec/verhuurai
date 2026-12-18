@@ -2,6 +2,9 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import DashboardClient from "./DashboardClient";
+import { beoordeelLidRij, haalLidRij } from "@/lib/leden";
+import { haalWoningen } from "@/lib/woningen";
+import { gebruikDezeMaand } from "@/lib/gebruik";
 
 export default async function DashboardPage({
   searchParams,
@@ -40,6 +43,20 @@ export default async function DashboardPage({
 
   const resterendeCredits = credits ? credits.credits_totaal - credits.credits_gebruikt : 0;
 
+  // Ledendeel: lidbanner, start hier, mijn woningen. Mag het dashboard nooit laten crashen.
+  let lid: { tag: string | null } | null = null;
+  let woningData: Awaited<ReturnType<typeof haalWoningen>> = { woningen: [], metingen: [] };
+  let gebruik = { totaal: 0, perWoning: {} as Record<string, number> };
+  try {
+    const rij = user.email ? await haalLidRij(user.email) : null;
+    if (beoordeelLidRij(rij) === "lid") {
+      lid = { tag: rij?.tag ?? null };
+      [woningData, gebruik] = await Promise.all([haalWoningen(user.id), gebruikDezeMaand(user.id)]);
+    }
+  } catch (err) {
+    console.error("Dashboard ledendeel mislukt:", err);
+  }
+
   return (
     <DashboardClient
       email={user.email ?? ""}
@@ -48,6 +65,10 @@ export default async function DashboardPage({
       calculatorRapporten={calculatorRapporten ?? []}
       welkom={!!searchParams.welkom}
       resterendeCredits={resterendeCredits}
+      lid={lid}
+      woningen={woningData.woningen.map(({ id, naam, kanaal, url }) => ({ id, naam, kanaal, url }))}
+      metingen={woningData.metingen}
+      gebruik={gebruik}
     />
   );
 }

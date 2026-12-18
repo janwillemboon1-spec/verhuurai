@@ -5,6 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { createClient } from "@/lib/supabase/client";
+import { LedenDashboard, type DashboardWoning } from "./LedenDashboard";
+import { AlleenLeden } from "@/components/AlleenLeden";
+import { losseAankopenAan } from "@/lib/verkoop";
+import type { Meting } from "@/lib/woning-scores";
 
 interface Rapport {
   id: string;
@@ -49,6 +53,10 @@ export default function DashboardClient({
   calculatorRapporten,
   welkom,
   resterendeCredits,
+  lid = null,
+  woningen = [],
+  metingen = [],
+  gebruik = { totaal: 0, perWoning: {} },
 }: {
   email: string;
   abonnementen: Abonnement[];
@@ -56,6 +64,10 @@ export default function DashboardClient({
   calculatorRapporten: CalculatorRapport[];
   welkom: boolean;
   resterendeCredits?: number;
+  lid?: { tag: string | null } | null;
+  woningen?: DashboardWoning[];
+  metingen?: Meting[];
+  gebruik?: { totaal: number; perWoning: Record<string, number> };
 }) {
   const router = useRouter();
   const [abonnementen, setAbonnementen] = useState(initieel);
@@ -164,12 +176,19 @@ export default function DashboardClient({
           </div>
         </div>
 
+        {/* Leden: banner, start hier, mijn woningen. Niet-leden: uitleg over lid worden. */}
+        {lid ? (
+          <LedenDashboard tag={lid.tag} woningen={woningen} metingen={metingen} gebruik={gebruik} />
+        ) : !losseAankopenAan() ? (
+          <AlleenLeden compact />
+        ) : null}
+
         {/* Listing Optimizer rapporten */}
         {listingRapportenState.length > 0 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-xl text-primary">Listing Optimizer rapporten</h2>
-              <Link href="/starten" className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap flex-shrink-0">
+              <Link href={losseAankopenAan() ? "/starten" : "/community"} className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap flex-shrink-0">
                 + Nieuw rapport
               </Link>
             </div>
@@ -336,7 +355,7 @@ export default function DashboardClient({
                       </div>
 
                       <div className="flex items-center gap-2 flex-shrink-0 relative">
-                        {abo.status === "trial" && (
+                        {abo.status === "trial" && losseAankopenAan() && (
                           <Link href={`/host-performance/abonneren/${abo.id}`} className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap">
                             Activeer →
                           </Link>
@@ -352,7 +371,7 @@ export default function DashboardClient({
                             {wijzigMenu === abo.id && (
                               <div className="absolute right-0 top-full mt-1 bg-surface border border-border rounded-xl shadow-lg z-20 min-w-[200px] overflow-hidden">
                                 {/* Zelf aangeleverde reviews kunnen niet automatisch herhaald worden */}
-                                {abo.invoer !== "handmatig" && (
+                                {abo.invoer !== "handmatig" && (losseAankopenAan() || abo.frequentie !== "eenmalig") && (
                                   <Link
                                     href={`/host-performance/abonneren/${abo.id}`}
                                     onClick={() => setWijzigMenu(null)}

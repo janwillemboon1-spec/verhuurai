@@ -3,6 +3,8 @@
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { BoniAvatar } from "@/components/BoniAvatar";
+import { AlleenLeden } from "@/components/AlleenLeden";
+import { losseAankopenAan } from "@/lib/verkoop";
 
 function AanmeldenForm() {
   const searchParams = useSearchParams();
@@ -181,6 +183,7 @@ function AanmeldenForm() {
 }
 
 export default function AanmeldenPage() {
+  if (!losseAankopenAan()) return <AlleenLeden tool="De Host Performance Audit" />;
   return (
     <Suspense fallback={
       <div className="min-h-screen bg-background flex items-center justify-center">

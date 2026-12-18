@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BoniAvatar } from "@/components/BoniAvatar";
+import { prijsTekst } from "@/lib/verkoop";
 
 export default function ReviewMonitorPage() {
   return (
@@ -11,7 +12,7 @@ export default function ReviewMonitorPage() {
           <div className="flex flex-col md:flex-row items-center gap-10 md:gap-16">
             <div className="flex-1 text-center md:text-left">
               <span className="badge-intro mb-4 inline-flex">
-                €7,99 — eenmalig
+                {prijsTekst("€7,99 — eenmalig", "Gratis voor leden")}
               </span>
               <h1 className="font-display text-4xl sm:text-5xl font-bold text-primary leading-tight mb-5">
                 Host Performance Audit
@@ -21,7 +22,7 @@ export default function ReviewMonitorPage() {
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
                 <Link href="/host-performance/aanmelden?type=eenmalig" className="btn-primary text-center">
-                  Rapport aanvragen — €7,99 →
+                  {prijsTekst("Rapport aanvragen — €7,99 →", "Alleen voor leden →")}
                 </Link>
                 <Link href="#hoe-het-werkt" className="btn-secondary text-center">
                   Hoe werkt het?
@@ -97,7 +98,7 @@ export default function ReviewMonitorPage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-primary mb-3">Simpele prijs</h2>
-            <p className="text-text-secondary text-lg">Eenmalige betaling. Geen abonnement.</p>
+            <p className="text-text-secondary text-lg">{prijsTekst("Eenmalige betaling. Geen abonnement.", "Alleen voor leden van de Superhost Community. Als lid gebruik je alle tools gratis.")}</p>
           </div>
           <div className="max-w-sm mx-auto">
             <div className="card p-8 text-center border-accent border-2 space-y-4">
@@ -105,8 +106,8 @@ export default function ReviewMonitorPage() {
               <h3 className="font-display text-2xl font-bold text-primary">Host Performance Audit</h3>
               <p className="text-text-secondary">Volledig review-rapport voor één woning. Sentimenttrend, verbeterpunten en kant-en-klare reacties.</p>
               <div className="py-4">
-                <p className="text-5xl font-bold text-accent">€7,99</p>
-                <p className="text-text-secondary text-sm mt-1">eenmalig — geen abonnement</p>
+                <p className="text-5xl font-bold text-accent">{prijsTekst("€7,99", "Gratis")}</p>
+                <p className="text-text-secondary text-sm mt-1">{prijsTekst("eenmalig — geen abonnement", "voor leden van de Superhost Community")}</p>
               </div>
               <Link href="/host-performance/aanmelden?type=eenmalig" className="btn-primary w-full text-center block">
                 Rapport aanvragen →
@@ -143,7 +144,7 @@ export default function ReviewMonitorPage() {
             Boni analyseert al jouw reviews en levert binnen enkele minuten een volledig rapport.
           </p>
           <Link href="/host-performance/aanmelden?type=eenmalig" className="btn-primary text-center inline-block">
-            Rapport aanvragen — €7,99 →
+            {prijsTekst("Rapport aanvragen — €7,99 →", "Alleen voor leden →")}
           </Link>
         </div>
       </section>

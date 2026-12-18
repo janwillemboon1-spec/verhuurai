@@ -30,8 +30,21 @@ export default function CommunityPage() {
   const [taal, setTaal] = useState("nl");
   const [hpLaden, setHpLaden] = useState(false);
   const [hpFout, setHpFout] = useState<string | null>(null);
+  // Vanuit "Mijn woning" op het dashboard: woning en tool zitten in de link
+  const [woningId, setWoningId] = useState<string | null>(null);
+  const [fairUse, setFairUse] = useState<{ tekst: string; verder: string } | null>(null);
 
   useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("woning")) setWoningId(q.get("woning"));
+    if (q.get("tool") === "hp") {
+      setToonHpForm(true);
+      if (q.get("naam")) setListingNaam(q.get("naam")!);
+      const k = q.get("kanaal");
+      const u = q.get("url") || "";
+      if (k && k !== "airbnb") { setHpInvoer("handmatig"); setKanaal(k); }
+      else if (u.includes("airbnb.") && TOOLS_CONFIG.invoer.scrapen) setAirbnbUrl(u);
+    }
     const controleer = async () => {
       try {
         const res = await fetch("/api/community/verifieer", { cache: "no-store" });
@@ -59,10 +72,16 @@ export default function CommunityPage() {
   const startLO = async () => {
     setLaden(true);
     try {
-      const res = await fetch("/api/community/start-lo", { method: "POST" });
+      const res = await fetch("/api/community/start-lo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ woning_id: woningId }),
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      window.location.href = `/analyseer/${data.sessieId}`;
+      const verder = `/analyseer/${data.sessieId}`;
+      if (data.fairUse) { setFairUse({ tekst: data.fairUse, verder }); setLaden(false); return; }
+      window.location.href = verder;
     } catch {
       setFout("Kon Listing Optimizer niet starten. Probeer opnieuw.");
       setLaden(false);
@@ -88,6 +107,7 @@ export default function CommunityPage() {
           listing_naam: listingNaam.trim() || null,
           voornaam: voornaam.trim() || null,
           taal,
+          woning_id: woningId,
         }),
       });
       const data = await res.json();
@@ -98,6 +118,7 @@ export default function CommunityPage() {
         sessionStorage.setItem(`hb-reviews-${data.abonnementId}`, reviews.trim());
         url += "&invoer=handmatig";
       }
+      if (data.fairUse) { setFairUse({ tekst: data.fairUse, verder: url }); setHpLaden(false); return; }
       window.location.href = url;
     } catch (err: any) {
       setHpFout(err?.message || "Er ging iets mis. Probeer opnieuw.");
@@ -156,6 +177,13 @@ export default function CommunityPage() {
         {fout && (
           <div className="mb-4 bg-danger/10 border border-danger/20 rounded-xl p-3 text-danger text-sm">
             {fout}
+          </div>
+        )}
+
+        {fairUse && (
+          <div className="mb-4 bg-warning/10 border border-warning/20 rounded-xl p-4 text-sm text-primary space-y-2">
+            <p>{fairUse.tekst}</p>
+            <a href={fairUse.verder} className="btn-secondary text-xs inline-block">Toch starten →</a>
           </div>
         )}
 
@@ -283,6 +311,10 @@ export default function CommunityPage() {
             </div>
             <a
               href={`/photo-optimizer/starten?community_token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`}
+              onClick={() => {
+                // Gebruik vastleggen (meten + fair use); blokkeert het starten niet
+                navigator.sendBeacon?.("/api/gebruik", new Blob([JSON.stringify({ tool: "foto-optimizer", woning_id: woningId })], { type: "application/json" }));
+              }}
               className="btn-primary shrink-0 text-center"
             >
               Starten →

@@ -102,6 +102,8 @@ export default function PrijscalculatorPage() {
           resultaat: data.data,
           marketingToestemming,
           marketingToestemmingTekst: MARKETING_TOESTEMMING_TEKST,
+          // Vanuit "Mijn woning" op het dashboard: meting bij die woning
+          woning_id: new URLSearchParams(window.location.search).get("woning") || undefined,
         }),
       });
       const saveData = await saveRes.json();
