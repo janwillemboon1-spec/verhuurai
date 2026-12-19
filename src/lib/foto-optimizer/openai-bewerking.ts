@@ -2,6 +2,8 @@ import OpenAI, { toFile } from "openai";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
+export const FOTO_MODEL = "gpt-image-2.6-sunburst";
+
 export async function bewerkMetOpenAI(
   imageBuffer: Buffer,
   editPrompt: string,
@@ -9,15 +11,16 @@ export async function bewerkMetOpenAI(
 ): Promise<Buffer> {
   const imageFile = await toFile(imageBuffer, "photo.jpg", { type: "image/jpeg" });
 
-  // Airbnb-aanbevolen formaat: 3:2 landschap of 2:3 portret
-  const size = isLandscape ? "1536x1024" : "1024x1536";
-
+  // gpt-image-1 bestaat niet meer bij OpenAI (gemerkt 19-12-2026). GPT Image 2.6 Sunburst kwam als beste uit
+  // de vergelijkingstest van Jan Willem. size "auto" houdt de verhouding van de foto aan.
+  void isLandscape;
   const response = await openai.images.edit({
-    model: "gpt-image-1",
+    model: FOTO_MODEL,
     image: imageFile,
     prompt: editPrompt,
     n: 1,
-    size,
+    size: "auto",
+    quality: "high",
   });
 
   const item = response.data?.[0];

@@ -1,37 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-// Module-level prompt cache (5 minuten TTL)
-let promptCache: { prompt: string; geldigTot: number } | null = null;
-
-export function leegPromptCache() {
-  promptCache = null;
-}
-
-async function laadActiefPrompt(): Promise<string> {
-  if (promptCache && Date.now() < promptCache.geldigTot) {
-    return promptCache.prompt;
-  }
-  try {
-    const admin = createAdminClient();
-    const { data } = await admin
-      .from("foto_optimizer_config")
-      .select("prompt")
-      .eq("actief", true)
-      .order("aangemaakt_op", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (data?.prompt) {
-      promptCache = { prompt: data.prompt, geldigTot: Date.now() + 5 * 60 * 1000 };
-      return data.prompt;
-    }
-  } catch (err) {
-    console.error("Prompt laden uit DB mislukt, gebruik standaard:", err);
-  }
-  return FOTO_CORRECTIE_PROMPT;
-}
+// Bleef staan voor de trainingsroute; er is geen prompt-cache meer.
+export function leegPromptCache() {}
 
 export interface AnalyseResultaat {
   ruimte: string;
@@ -41,7 +13,11 @@ export interface AnalyseResultaat {
   editPrompt: string; // leeg bij automatische verwerking
 }
 
-// Vaste correctieprompt voor gpt-image-1 — wordt programmatisch toegevoegd, nooit via Claude
+// Prompt voor de beeldbewerking, getest in de vergelijkingstest van 19-12-2026 (Jan Willem koos deze opzet).
+// Vervangt de lange prompt uit de database (foto_optimizer_config v4); de training past deze prompt niet meer aan.
+export const FOTO_PROMPT = `Professional real estate retouch of THIS exact photograph. Keep every object, piece of furniture, artwork, appliance, window, door, wall and plant exactly as it is: same shape, size, position, colour and count. Do not add, remove, move, replace or restyle anything, and do not change the architecture. Only improve the photography: level horizon and straight vertical lines, bright natural daylight exposure, neutral white balance with clean whites (no yellow or orange cast), windows balanced so the outside view is visible, lifted shadows, crisp detail and low noise. The result must look like the same room photographed by a top real estate photographer with a full-frame camera. Photorealistic, not CGI, not a new image.`;
+
+// Oude vaste correctieprompt (alleen nog gebruikt als startpunt door de trainingsroute)
 export const FOTO_CORRECTIE_PROMPT = `REAL ESTATE PHOTO CORRECTION — professional post-processing only, not image generation.
 
 Apply ONLY these technical corrections a professional photographer applies in Lightroom or Capture One:
@@ -69,7 +45,6 @@ export async function analyseMetClaude(
   _gebruikteUitzonderingen: Set<string> = new Set()
 ): Promise<AnalyseResultaat> {
   const base64 = imageBuffer.toString("base64");
-  const actiefPrompt = await laadActiefPrompt();
 
   const response = await client.messages.create({
     model: "claude-sonnet-4-6",
@@ -118,11 +93,8 @@ Regels:
       };
     }
 
-    // Bouw editPrompt op: correctieprompt + foto-specifieke observatie
-    const observatie = result.technischeObservatie?.trim() || "";
-    const editPrompt = observatie
-      ? `Correct this real estate photograph of a ${result.ruimte || "room"} — ${observatie}. ${actiefPrompt}`
-      : `Correct this real estate photograph of a ${result.ruimte || "room"}. ${actiefPrompt}`;
+    // Vaste geteste prompt; Claude bepaalt alleen de ruimte en of de foto bruikbaar is.
+    const editPrompt = FOTO_PROMPT;
 
     return {
       ruimte: result.ruimte || "overig",
@@ -135,7 +107,7 @@ Regels:
     // Niet overslaan bij analysefout: gebruik standaard correctieprompt zodat de foto toch verwerkt wordt
     return {
       ruimte: "overig",
-      editPrompt: `Correct this real estate photograph. ${actiefPrompt}`,
+      editPrompt: FOTO_PROMPT,
       overgeslagen: false,
       gebruikteUitzondering: null,
     };

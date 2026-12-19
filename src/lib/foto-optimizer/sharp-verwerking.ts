@@ -6,12 +6,12 @@ export interface SharpResultaat {
 }
 
 export async function verwerkMetSharp(inputBuffer: Buffer): Promise<SharpResultaat> {
+  // Alleen rechtop draaien en verkleinen. Geen normalize/sharpen meer: dat verschoof de kleuren al
+  // voordat het AI-model begon (vergelijkingstest 19-12-2026).
   const buffer = await sharp(inputBuffer)
     .rotate()
-    .resize({ width: 2048, height: 2048, fit: "inside" })
-    .normalize()
-    .sharpen({ sigma: 1.0 })
-    .jpeg({ quality: 92, progressive: true })
+    .resize({ width: 2048, height: 2048, fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 95 })
     .toBuffer();
 
   const meta = await sharp(buffer).metadata();
