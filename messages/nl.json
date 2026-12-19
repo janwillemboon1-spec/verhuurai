@@ -343,43 +343,53 @@
     "inbegrepen": "Inbegrepen",
     "listingOptimizer": {
       "titel": "Listing Optimizer",
-      "tekst": "Analyse van je advertentie met een score, verbeterpunten en herschreven teksten."
+      "tekst": "Analyse van je advertentie met een score, verbeterpunten en herschreven teksten.",
+      "kort": "Score en betere teksten"
     },
     "hostPerformance": {
       "titel": "Host Performance Audit",
-      "tekst": "Analyse van je reviews: complimenten, klachten en verbeterpunten."
+      "tekst": "Analyse van je reviews: complimenten, klachten en verbeterpunten.",
+      "kort": "Wat gasten over je verblijf zeggen"
     },
     "fotoOptimizer": {
       "titel": "Photo Optimizer",
-      "tekst": "Verbetert licht, scherpte en kleur van je advertentiefoto's."
+      "tekst": "Verbetert licht, scherpte en kleur van je advertentiefoto's.",
+      "kort": "Lichtere, scherpere foto's"
     },
     "reviewAntwoord": {
       "titel": "Review-antwoord",
-      "tekst": "Plak een review en krijg een concept-antwoord in jouw stem. Voor positieve én kritische reviews."
+      "tekst": "Plak een review en krijg een concept-antwoord in jouw stem. Voor positieve én kritische reviews.",
+      "kort": "Concept-antwoord in jouw stem"
     },
     "gastgids": {
       "titel": "Gastgids",
-      "tekst": "Maak in een paar minuten een nette gastgids met QR-code: wifi, inchecken, huisregels en tips. Ook in het Engels en Duits."
+      "tekst": "Maak in een paar minuten een nette gastgids met QR-code: wifi, inchecken, huisregels en tips. Ook in het Engels en Duits.",
+      "kort": "Wifi, inchecken en huisregels"
     },
     "prijsplan": {
       "titel": "Prijsplan voor Airbnb",
-      "tekst": "Bij elk prijsrapport een stappenplan met jouw bedragen: seizoenen, weekendprijs, minimumverblijf en kortingen."
+      "tekst": "Bij elk prijsrapport een stappenplan met jouw bedragen: seizoenen, weekendprijs, minimumverblijf en kortingen.",
+      "kort": "Stappenplan met jouw bedragen"
     },
     "prijscalculator": {
       "titel": "Prijscalculator",
-      "tekst": "Prijsadvies voor het hele jaar op basis van seizoenen, evenementen en feestdagen."
+      "tekst": "Prijsadvies voor het hele jaar op basis van seizoenen, evenementen en feestdagen.",
+      "kort": "Prijsadvies voor het hele jaar"
     },
     "reviewRemover": {
       "titel": "Review Remover",
-      "tekst": "Check of je een review kunt laten verwijderen. Je krijgt een bezwaarbrief en een stappenplan."
+      "tekst": "Check of je een review kunt laten verwijderen. Je krijgt een bezwaarbrief en een stappenplan.",
+      "kort": "Kan een review weg?"
     },
     "titelCheck": {
       "titel": "Titelanalyse",
-      "tekst": "Laat Boni je advertentietitel beoordelen. Geen account nodig."
+      "tekst": "Laat Boni je advertentietitel beoordelen. Geen account nodig.",
+      "kort": "Beoordeling van je titel"
     },
     "kalender": {
       "titel": "Kalenderbewaking",
-      "tekst": "Zet de kalenders van Airbnb, Booking.com en Vrbo naast elkaar. Met waarschuwingen en een schoonmaaklijst."
+      "tekst": "Zet de kalenders van Airbnb, Booking.com en Vrbo naast elkaar. Met waarschuwingen en een schoonmaaklijst.",
+      "kort": "Airbnb, Booking en Vrbo naast elkaar"
     }
   },
   "kalender": {

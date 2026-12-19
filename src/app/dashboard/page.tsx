@@ -29,6 +29,15 @@ export default async function DashboardPage({
     .or(`user_id.eq.${user.id},email.eq.${user.email ?? ""}`)
     .order("aangemaakt_op", { ascending: false });
 
+  // Photo Optimizer-sessies (ook zonder woning), voor "Alle resultaten". Onbetaalde/afgebroken uploads niet.
+  const { data: fotoSessies } = await admin
+    .from("foto_sessies")
+    .select("id, naam, aantal_fotos, status, aangemaakt_op")
+    .or(`user_id.eq.${user.id},email.eq.${user.email ?? ""}`)
+    .neq("status", "upload_bezig")
+    .order("aangemaakt_op", { ascending: false })
+    .limit(50);
+
   const { data: abonnementen } = await supabase
     .from("abonnementen")
     .select("*, rapporten(id, periode_omschrijving, aangemaakt_op, gearchiveerd)")
@@ -66,6 +75,7 @@ export default async function DashboardPage({
       abonnementen={abonnementen ?? []}
       listingRapporten={listingRapporten ?? []}
       calculatorRapporten={calculatorRapporten ?? []}
+      fotoSessies={fotoSessies ?? []}
       welkom={!!searchParams.welkom}
       resterendeCredits={resterendeCredits}
       lid={lid}

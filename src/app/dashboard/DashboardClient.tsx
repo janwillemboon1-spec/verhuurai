@@ -38,6 +38,14 @@ interface ListingRapport {
   gearchiveerd: boolean;
 }
 
+interface FotoSessie {
+  id: string;
+  naam: string | null;
+  aantal_fotos: number | null;
+  status: string;
+  aangemaakt_op: string;
+}
+
 interface CalculatorRapport {
   id: string;
   locatie: string;
@@ -51,6 +59,7 @@ export default function DashboardClient({
   abonnementen: initieel,
   listingRapporten,
   calculatorRapporten,
+  fotoSessies = [],
   welkom,
   resterendeCredits,
   lid = null,
@@ -63,6 +72,7 @@ export default function DashboardClient({
   abonnementen: Abonnement[];
   listingRapporten: ListingRapport[];
   calculatorRapporten: CalculatorRapport[];
+  fotoSessies?: FotoSessie[];
   welkom: boolean;
   resterendeCredits?: number;
   lid?: { tag: string | null } | null;
@@ -147,52 +157,24 @@ export default function DashboardClient({
     setBezig(null);
   };
 
-  return (
-    <div className="min-h-screen bg-background" onClick={wijzigMenu ? sluitWijzigMenu : undefined}>
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+  const aantalResultaten =
+    listingRapportenState.length +
+    calculatorRapporten.length +
+    fotoSessies.length +
+    abonnementen.reduce((n, a) => n + Math.max(1, a.rapporten?.length ?? 0), 0);
 
-        {welkom && (
-          <div className="card p-5 bg-success/10 border-success/30 flex items-center gap-4">
-            <span className="text-3xl">🎉</span>
-            <div>
-              <p className="font-semibold text-success">Abonnement geactiveerd!</p>
-              <p className="text-sm text-text-secondary">Boni stuurt je voortaan automatisch rapporten.</p>
-            </div>
-          </div>
-        )}
-
-        {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <BoniAvatar size={50} />
-            <div>
-              <h1 className="font-display text-2xl text-primary">Mijn dashboard</h1>
-              <p className="text-sm text-text-secondary">{email}</p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            {email === "info@bnbassistant.com" && (
-              <a href="/cockpit" className="btn-primary text-sm">Cockpit →</a>
-            )}
-            <button onClick={uitloggen} className="btn-secondary text-sm">Uitloggen</button>
-          </div>
-        </div>
-
-        {/* Leden: banner, start hier, mijn woningen. Niet-leden: uitleg over lid worden. */}
-        {lid ? (
-          <LedenDashboard tag={lid.tag} woningen={woningen} metingen={metingen} gebruik={gebruik} />
-        ) : !losseAankopenAan() ? (
-          <AlleenLeden compact nietActief={lidNietActief} email={email} />
-        ) : null}
-
+  const resultaten = (
+      <div className="space-y-8">
         {/* Listing Optimizer rapporten */}
         {listingRapportenState.length > 0 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-xl text-primary">Listing Optimizer rapporten</h2>
-              <Link href={losseAankopenAan() ? "/starten" : "/community?tool=lo"} className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap flex-shrink-0">
-                + Nieuw rapport
-              </Link>
+              {!lid && (
+                <Link href={losseAankopenAan() ? "/starten" : "/community?tool=lo"} className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap flex-shrink-0">
+                  + Nieuw rapport
+                </Link>
+              )}
             </div>
             <div className="card overflow-hidden">
               {listingRapportenState.filter((r) => !r.gearchiveerd).length === 0 && (
@@ -275,9 +257,11 @@ export default function DashboardClient({
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-xl text-primary">Prijscalculator rapporten</h2>
-              <Link href="/prijscalculator" className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap flex-shrink-0">
-                + Nieuw rapport
-              </Link>
+              {!lid && (
+                <Link href="/prijscalculator" className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap flex-shrink-0">
+                  + Nieuw rapport
+                </Link>
+              )}
             </div>
             <div className="card overflow-hidden">
               {calculatorRapporten.map((r) => (
@@ -297,13 +281,40 @@ export default function DashboardClient({
           </div>
         )}
 
-        {/* Woningen */}
+        {/* Photo Optimizer */}
+        {fotoSessies.length > 0 && (
+          <div className="space-y-3">
+            <h2 className="font-display text-xl text-primary">Photo Optimizer</h2>
+            <div className="card overflow-hidden">
+              {fotoSessies.map((f) => (
+                <div key={f.id} className="flex items-center justify-between px-5 py-4 border-b border-border last:border-0 gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-primary text-sm truncate">{f.naam || "Foto's"}</p>
+                    <p className="text-xs text-text-secondary">
+                      {f.aantal_fotos ? `${f.aantal_fotos} foto's · ` : ""}
+                      {new Date(f.aangemaakt_op).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })}
+                      {f.status !== "klaar" ? " · wordt bewerkt" : ""}
+                    </p>
+                  </div>
+                  <Link href={`/photo-optimizer/resultaat/${f.id}`} className="text-accent text-sm font-semibold flex-shrink-0">
+                    Bekijk →
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Host Performance Audit. Leden zonder audit zien dit niet: die starten hem vanuit hun woning. */}
+        {(!lid || abonnementen.length > 0) && (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-xl text-primary">Host Performance Audit rapporten</h2>
-            <Link href="/host-performance/aanmelden" className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap flex-shrink-0">
-              + Nieuw rapport
-            </Link>
+            {!lid && (
+              <Link href="/host-performance/aanmelden" className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap flex-shrink-0">
+                + Nieuw rapport
+              </Link>
+            )}
           </div>
 
           {abonnementen.length === 0 ? (
@@ -481,6 +492,64 @@ export default function DashboardClient({
             </div>
           )}
         </div>
+        )}
+      </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-background" onClick={wijzigMenu ? sluitWijzigMenu : undefined}>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        {welkom && (
+          <div className="card p-5 bg-success/10 border-success/30 flex items-center gap-4">
+            <span className="text-3xl">🎉</span>
+            <div>
+              <p className="font-semibold text-success">Abonnement geactiveerd!</p>
+              <p className="text-sm text-text-secondary">Boni stuurt je voortaan automatisch rapporten.</p>
+            </div>
+          </div>
+        )}
+
+        {/* Header */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <BoniAvatar size={50} />
+            <div className="min-w-0">
+              <h1 className="font-display text-2xl text-primary">Mijn dashboard</h1>
+              <p className="text-sm text-text-secondary flex flex-wrap items-center gap-x-2 gap-y-1">
+                {email}
+                {lid && (
+                  <span className="text-[11px] font-semibold text-success bg-success/10 border border-success/30 rounded-full px-2 py-0.5">
+                    {lid.tag || "Lid"} · alle tools gratis
+                  </span>
+                )}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap justify-end gap-2 shrink-0">
+            {email === "info@bnbassistant.com" && (
+              <a href="/cockpit" className="btn-primary text-sm">Cockpit →</a>
+            )}
+            <button onClick={uitloggen} className={lid ? "text-sm text-text-secondary hover:text-primary px-2" : "btn-secondary text-sm"}>Uitloggen</button>
+          </div>
+        </div>
+
+        {/* Leden: banner, start hier, mijn woningen. Niet-leden: uitleg over lid worden. */}
+        {lid ? (
+          <LedenDashboard
+            woningen={woningen}
+            metingen={metingen}
+            gebruik={gebruik}
+            resultaten={resultaten}
+            aantalResultaten={aantalResultaten}
+          />
+        ) : (
+          <>
+            {!losseAankopenAan() && <AlleenLeden compact nietActief={lidNietActief} email={email} />}
+            {resultaten}
+          </>
+        )}
+
       </div>
     </div>
   );

@@ -343,43 +343,53 @@
     "inbegrepen": "Included",
     "listingOptimizer": {
       "titel": "Listing Optimizer",
-      "tekst": "Analysis of your listing with a score, improvements and rewritten texts."
+      "tekst": "Analysis of your listing with a score, improvements and rewritten texts.",
+      "kort": "Score and better copy"
     },
     "hostPerformance": {
       "titel": "Host Performance Audit",
-      "tekst": "Analysis of your reviews: compliments, complaints and improvements."
+      "tekst": "Analysis of your reviews: compliments, complaints and improvements.",
+      "kort": "What guests say about your stay"
     },
     "fotoOptimizer": {
       "titel": "Photo Optimizer",
-      "tekst": "Improves light, sharpness and colour of your listing photos."
+      "tekst": "Improves light, sharpness and colour of your listing photos.",
+      "kort": "Brighter, sharper photos"
     },
     "reviewAntwoord": {
       "titel": "Review reply",
-      "tekst": "Paste a review and get a draft reply in your own voice. For positive and critical reviews."
+      "tekst": "Paste a review and get a draft reply in your own voice. For positive and critical reviews.",
+      "kort": "A draft reply in your voice"
     },
     "gastgids": {
       "titel": "Guest guide",
-      "tekst": "Create a tidy guest guide with QR code in minutes: wifi, check-in, house rules and tips. Also in English and German."
+      "tekst": "Create a tidy guest guide with QR code in minutes: wifi, check-in, house rules and tips. Also in English and German.",
+      "kort": "Wifi, check-in and house rules"
     },
     "prijsplan": {
       "titel": "Airbnb pricing plan",
-      "tekst": "A step-by-step plan with your own amounts for every price report: seasons, weekend price, minimum stay and discounts."
+      "tekst": "A step-by-step plan with your own amounts for every price report: seasons, weekend price, minimum stay and discounts.",
+      "kort": "Step-by-step plan with your prices"
     },
     "prijscalculator": {
       "titel": "Price Calculator",
-      "tekst": "Price advice for the whole year based on seasons, events and holidays."
+      "tekst": "Price advice for the whole year based on seasons, events and holidays.",
+      "kort": "Pricing advice for the whole year"
     },
     "reviewRemover": {
       "titel": "Review Remover",
-      "tekst": "Check whether a review can be removed. You get an objection letter and a step-by-step plan."
+      "tekst": "Check whether a review can be removed. You get an objection letter and a step-by-step plan.",
+      "kort": "Can a review be removed?"
     },
     "titelCheck": {
       "titel": "Title analysis",
-      "tekst": "Let Boni assess your listing title. No account needed."
+      "tekst": "Let Boni assess your listing title. No account needed.",
+      "kort": "A rating of your title"
     },
     "kalender": {
       "titel": "Calendar monitor",
-      "tekst": "Put your Airbnb, Booking.com and Vrbo calendars side by side. With alerts and a cleaning list."
+      "tekst": "Put your Airbnb, Booking.com and Vrbo calendars side by side. With alerts and a cleaning list.",
+      "kort": "Airbnb, Booking and Vrbo side by side"
     }
   },
   "kalender": {

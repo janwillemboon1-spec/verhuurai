@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { KANALEN, TOOLS_CONFIG, kanaalNaam } from "@/lib/tools-config";
 import { MEET_TYPES, standPerType, volgendeStap, type MeetType, type Meting } from "@/lib/woning-scores";
 import { useTranslations } from "next-intl";
@@ -32,15 +32,18 @@ function rapportLink(m: Meting): string | null {
 }
 
 export function LedenDashboard({
-  tag,
   woningen: startWoningen,
   metingen,
   gebruik,
+  resultaten,
+  aantalResultaten,
 }: {
-  tag: string | null;
   woningen: DashboardWoning[];
   metingen: Meting[];
   gebruik: { totaal: number; perWoning: Record<string, number> };
+  /** Alle rapporten en sessies (Listing Optimizer, Photo Optimizer, prijzen, audits), ingeklapt onderaan. */
+  resultaten: ReactNode;
+  aantalResultaten: number;
 }) {
   const td = useTranslations("diensten");
   const grens = TOOLS_CONFIG.fairUse.perWoningPerMaand;
@@ -51,6 +54,8 @@ export function LedenDashboard({
   const [melding, setMelding] = useState<{ woningId: string; tekst: string; verder: string } | null>(null);
   const [fout, setFout] = useState<string | null>(null);
   const [gedeeld, setGedeeld] = useState(false);
+  const [menuOpen, setMenuOpen] = useState<string | null>(null);
+  const [toonResultaten, setToonResultaten] = useState(false);
 
   useEffect(() => setGedeeld(localStorage.getItem("hb-starthier-delen") === "1"), []);
 
@@ -128,26 +133,14 @@ export function LedenDashboard({
     }
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Lidbanner */}
-      <div className="card p-5 bg-success/5 border-success/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <p className="font-semibold text-primary">
-            Je bent lid: alle tools zijn gratis voor je{tag ? <span className="ml-2 text-xs font-semibold bg-accent/10 text-accent px-2 py-0.5 rounded-full align-middle">{tag}</span> : null}
-          </p>
-          <p className="text-sm text-text-secondary mt-1">
-            Deze maand {gebruik.totaal === 1 ? "1 keer" : `${gebruik.totaal} keer`} een tool gebruikt. Afspraak: ongeveer {grens} keer per woning per maand.
-          </p>
-        </div>
-        <a href="#diensten" className="btn-primary text-sm text-center shrink-0">Alle tools →</a>
-      </div>
+  const tools = [...ledenDiensten(), ...gratisDiensten().filter((d) => !(d.sleutel === "prijscalculator" && TOOLS_CONFIG.ledenTools.prijsplan))];
 
-      {/* Start hier */}
+  return (
+    <div className="space-y-8">
+      {/* Start hier: alleen zolang niet beide stappen gedaan zijn */}
       {toonStartHier && (
-        <div className="card p-5 space-y-3">
-          <h2 className="font-display text-xl text-primary">Start hier</h2>
-          <p className="text-sm text-text-secondary">Twee stappen voor je eerste week.</p>
+        <div className="card p-4 sm:p-5 space-y-2">
+          <h2 className="font-display text-lg text-primary">Start hier</h2>
           <ul className="space-y-2">
             {TOOLS_CONFIG.startHier.stappen.map((s) => {
               const klaar = s.id === "tool" ? toolGebruikt : gedeeld;
@@ -177,36 +170,12 @@ export function LedenDashboard({
         </div>
       )}
 
-      {/* Alle diensten: ledentools en gratis tools */}
-      <div id="diensten" className="space-y-3 scroll-mt-20">
-        <div>
-          <h2 className="font-display text-xl text-primary">{td("dashboardKop")}</h2>
-          <p className="text-sm text-text-secondary">{td("dashboardSub")}</p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {[...ledenDiensten(), ...gratisDiensten().filter((d) => !(d.sleutel === "prijscalculator" && TOOLS_CONFIG.ledenTools.prijsplan))].map((d) => (
-            <a key={d.sleutel} href={d.ledenHref} className="card p-4 flex items-start gap-3 hover:border-accent/40 transition-colors">
-              <span className="text-2xl leading-none mt-0.5" aria-hidden="true">{d.emoji}</span>
-              <span className="min-w-0">
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="font-semibold text-primary">{td(`${d.sleutel}.titel`)}</span>
-                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${d.alleenLeden ? "bg-accent/10 text-accent" : "bg-success/10 text-success"}`}>
-                    {d.alleenLeden ? td("inbegrepen") : td("gratis")}
-                  </span>
-                </span>
-                <span className="block text-xs text-text-secondary mt-1 leading-snug">{td(`${d.sleutel}.tekst`)}</span>
-              </span>
-            </a>
-          ))}
-        </div>
-      </div>
-
       {/* Mijn woningen */}
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-display text-xl text-primary">Mijn woningen</h2>
           {!toonFormulier && (
-            <button onClick={() => setToonFormulier(true)} className="btn-secondary text-xs py-1.5 px-3">+ Woning toevoegen</button>
+            <button onClick={() => setToonFormulier(true)} className="text-sm font-semibold text-primary hover:underline">+ Woning toevoegen</button>
           )}
         </div>
 
@@ -236,31 +205,51 @@ export function LedenDashboard({
         {woningen.map((w) => {
           const stand = standPerType(metingen.filter((m) => m.woning_id === w.id));
           const volgende = volgendeStap(stand);
-          const keerDezeMaand = gebruik.perWoning[w.id] || 0;
+          const nogNiets = MEET_TYPES.every((t) => !stand[t].laatste);
           return (
-            <div key={w.id} className="card p-5 space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 className="font-display text-lg text-primary truncate">{w.naam}</h3>
-                  <p className="text-xs text-text-secondary">
-                    {kanaalNaam(w.kanaal)} · deze maand {keerDezeMaand} van ± {grens} keer gebruikt
-                  </p>
+            <div key={w.id} className="card p-4 sm:p-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <h3 className="font-display text-lg text-primary truncate">{w.naam}</h3>
+                <span className="text-xs text-text-secondary shrink-0">{kanaalNaam(w.kanaal)}</span>
+                <div className="relative ml-auto shrink-0">
+                  <button
+                    onClick={() => setMenuOpen(menuOpen === w.id ? null : w.id)}
+                    className="px-2 text-lg leading-none text-text-secondary hover:text-primary"
+                    aria-label={`Meer opties voor ${w.naam}`}
+                    aria-expanded={menuOpen === w.id}
+                  >
+                    ···
+                  </button>
+                  {menuOpen === w.id && (
+                    <div className="absolute right-0 top-full mt-1 bg-surface border border-border rounded-xl shadow-lg z-20 min-w-[180px] overflow-hidden">
+                      <button
+                        onClick={() => { setMenuOpen(null); verberg(w.id); }}
+                        className="w-full text-left px-4 py-3 text-sm text-primary hover:bg-background"
+                      >
+                        Woning verbergen
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <button onClick={() => verberg(w.id)} className="text-xs text-text-secondary hover:underline shrink-0">Verbergen</button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
                 {MEET_TYPES.map((type, i) => {
                   const s = stand[type];
                   const klaar = !!s.laatste;
                   const link = s.laatste ? rapportLink(s.laatste) : null;
                   const start = bezig === `${w.id}-${type}`;
+                  // De volgende stap krijgt een rand en een knop; als alles al gedaan is, lichten we niets uit.
+                  const isVolgende = !klaar && volgende.type === type;
                   return (
                     <div
                       key={type}
-                      className={`rounded-xl border p-3 flex flex-col gap-1 ${klaar ? "bg-success/10 border-success/40" : "border-border"}`}
+                      data-stap={type}
+                      className={`rounded-xl border px-3 py-2.5 sm:p-3 flex flex-row flex-wrap items-center gap-x-3 gap-y-1 sm:flex-col sm:flex-nowrap sm:items-stretch ${
+                        klaar ? "bg-success/10 border-success/40" : isVolgende ? "border-accent ring-2 ring-accent/10" : "border-border"
+                      }`}
                     >
-                      <p className={`text-xs font-semibold uppercase flex items-center gap-1.5 ${klaar ? "text-success" : "text-text-secondary"}`}>
+                      <p className={`text-xs font-semibold uppercase flex items-center gap-1.5 flex-1 sm:flex-none ${klaar ? "text-success" : "text-text-secondary"}`}>
                         <span
                           className={`h-5 w-5 rounded-full flex items-center justify-center text-[11px] shrink-0 ${klaar ? "bg-success text-white" : "border border-border"}`}
                           aria-hidden="true"
@@ -270,43 +259,51 @@ export function LedenDashboard({
                         {TYPE_INFO[type].tool}
                       </p>
                       {s.laatste ? (
-                        <p className="text-sm text-primary">
+                        <p className="text-sm text-primary order-none">
                           {s.laatste.score != null && (
                             <>
-                              <span className="text-2xl font-bold">{s.laatste.score}</span>
+                              <span className="text-lg sm:text-2xl font-bold">{s.laatste.score}</span>
                               <span className="text-text-secondary">/100</span>
                               {s.trend != null && s.trend !== 0 && (
                                 <span className={`ml-2 font-semibold ${s.trend > 0 ? "text-success" : "text-danger"}`}>
                                   {s.trend > 0 ? "▲" : "▼"} {Math.abs(s.trend)}
                                 </span>
                               )}
-                              <br />
+                              <br className="hidden sm:block" />
                             </>
                           )}
-                          <span className="text-xs text-text-secondary">Gedaan op {datum(s.laatste.gemeten_op)}</span>
+                          <span className="hidden sm:inline text-xs text-text-secondary">Gedaan op {datum(s.laatste.gemeten_op)}</span>
                         </p>
                       ) : (
-                        <p className="text-sm text-text-secondary py-1">{TYPE_INFO[type].uitleg}.</p>
+                        <p className="hidden sm:block text-sm text-text-secondary">{TYPE_INFO[type].uitleg}.</p>
                       )}
-                      <div className="mt-auto pt-1 flex items-center justify-between gap-2">
+                      <div className="w-full sm:w-auto sm:mt-auto sm:pt-1 flex items-center justify-between gap-3 basis-full sm:basis-auto">
                         {klaar && link ? (
-                          <a href={link} className="text-xs font-semibold text-success hover:underline">Bekijk resultaat →</a>
+                          <>
+                            <a href={link} className="text-xs font-semibold text-success hover:underline">Bekijk resultaat →</a>
+                            <button
+                              onClick={() => meet(w, type)}
+                              disabled={start}
+                              className="text-xs text-text-secondary hover:underline disabled:opacity-40"
+                            >
+                              {start ? "Starten..." : "Opnieuw"}
+                            </button>
+                          </>
+                        ) : isVolgende ? (
+                          <button
+                            onClick={() => meet(w, type)}
+                            disabled={start}
+                            className="btn-primary text-xs py-1.5 px-3 disabled:opacity-40"
+                          >
+                            {start ? "Starten..." : nogNiets ? "Begin hier →" : "Volgende stap →"}
+                          </button>
                         ) : (
                           <button
                             onClick={() => meet(w, type)}
                             disabled={start}
-                            className="text-xs font-semibold text-accent hover:underline disabled:opacity-40"
+                            className="text-xs font-semibold text-text-secondary hover:text-primary hover:underline disabled:opacity-40"
                           >
-                            {start ? "Starten..." : klaar ? "Opnieuw →" : `${TYPE_INFO[type].actie} →`}
-                          </button>
-                        )}
-                        {klaar && link && (
-                          <button
-                            onClick={() => meet(w, type)}
-                            disabled={start}
-                            className="text-xs text-text-secondary hover:underline disabled:opacity-40"
-                          >
-                            {start ? "Starten..." : "Opnieuw"}
+                            {start ? "Starten..." : klaar ? "Opnieuw" : "Starten"}
                           </button>
                         )}
                       </div>
@@ -321,20 +318,46 @@ export function LedenDashboard({
                   <a href={melding.verder} className="btn-secondary text-xs inline-block">Toch starten →</a>
                 </div>
               )}
-
-              <div className="bg-background rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <p className="text-sm text-primary">
-                  <span className="font-semibold">Volgende stap:</span> {TYPE_INFO[volgende.type].tool}{" "}
-                  <span className="text-text-secondary">({volgende.reden})</span>
-                </p>
-                <button onClick={() => meet(w, volgende.type)} className="btn-primary text-xs py-1.5 px-3 shrink-0">
-                  Start {TYPE_INFO[volgende.type].tool} →
-                </button>
-              </div>
             </div>
           );
         })}
       </div>
+
+      {/* Alle tools: compacte lijst */}
+      <div id="diensten" className="space-y-3 scroll-mt-20">
+        <h2 className="font-display text-xl text-primary">Alle tools</h2>
+        <div className="card px-4 sm:px-5 py-1 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6">
+          {tools.map((d) => (
+            <a key={d.sleutel} href={d.ledenHref} className="flex items-center gap-3 py-3 border-b border-border/60 last:border-b-0 group">
+              <span className="text-lg w-6 text-center shrink-0" aria-hidden="true">{d.emoji}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-primary group-hover:text-accent transition-colors">{td(`${d.sleutel}.titel`)}</span>
+                <span className="block text-xs text-text-secondary truncate">{td(`${d.sleutel}.kort`)}</span>
+              </span>
+              <span className="text-text-secondary/60" aria-hidden="true">›</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {/* Alle resultaten: ingeklapt */}
+      {aantalResultaten > 0 && (
+        <div id="resultaten" className="space-y-4 scroll-mt-20">
+          <button
+            onClick={() => setToonResultaten((v) => !v)}
+            aria-expanded={toonResultaten}
+            className="card w-full px-4 sm:px-5 py-3.5 flex items-center justify-between text-sm text-primary hover:border-accent/40 transition-colors"
+          >
+            <span>📁 Alle resultaten</span>
+            <span className="text-text-secondary">{aantalResultaten} · {toonResultaten ? "Inklappen ▴" : "Bekijken ›"}</span>
+          </button>
+          {toonResultaten && resultaten}
+        </div>
+      )}
+
+      <p className="text-xs text-text-secondary text-center">
+        Deze maand {gebruik.totaal === 1 ? "1 keer" : `${gebruik.totaal} keer`} een tool gebruikt · afspraak: ongeveer {grens} keer per woning per maand
+      </p>
     </div>
   );
 }
