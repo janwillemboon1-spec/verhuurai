@@ -286,7 +286,10 @@ export default function ResultaatPage({ params }: { params: { "sessie-id": strin
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
       <div className="card p-8 max-w-md text-center">
         <p className="text-danger mb-4">{fout}</p>
-        <Link href="/photo-optimizer/starten" className="btn-primary">Nieuwe analyse starten</Link>
+        <div className="flex flex-col gap-3 items-center">
+          <Link href="/photo-optimizer/starten" className="btn-primary">Nieuwe analyse starten</Link>
+          <Link href="/dashboard" className="text-sm text-text-secondary hover:text-primary">← Mijn dashboard</Link>
+        </div>
       </div>
     </div>
   );
@@ -294,6 +297,10 @@ export default function ResultaatPage({ params }: { params: { "sessie-id": strin
   return (
     <div className="min-h-screen bg-background py-10 px-4">
       <div className="max-w-5xl mx-auto">
+
+        <Link href="/dashboard" className="inline-flex items-center text-sm text-text-secondary hover:text-primary mb-4">
+          ← Mijn dashboard
+        </Link>
 
         {/* Header */}
         <div className="text-center mb-10">
@@ -552,6 +559,7 @@ export default function ResultaatPage({ params }: { params: { "sessie-id": strin
             <button onClick={downloadZip} disabled={zipLaden} className="btn-primary flex items-center justify-center gap-2">
               ⬇ Download alle foto&apos;s (ZIP)
             </button>
+            <Link href="/dashboard" className="btn-secondary">← Mijn dashboard</Link>
             <Link href="/listing-optimizer" className="btn-secondary">Listing Optimizer →</Link>
           </div>
         </div>
