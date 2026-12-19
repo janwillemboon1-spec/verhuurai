@@ -3,12 +3,15 @@
 
 export const NANO_MODEL = "google/nano-banana-3/edit";
 
-export const nanoBananaAan = () => !!process.env.FAL_KEY;
+// trim(): een sleutel met een spatie of regeleinde erachter (bij plakken in Railway) werkt dan toch.
+const falKey = () => (process.env.FAL_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+
+export const nanoBananaAan = () => falKey().length > 0;
 
 export async function bewerkMetNanoBanana(imageBuffer: Buffer, editPrompt: string): Promise<Buffer> {
   const res = await fetch(`https://fal.run/${NANO_MODEL}`, {
     method: "POST",
-    headers: { Authorization: `Key ${process.env.FAL_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Key ${falKey()}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       prompt: editPrompt,
       image_urls: [`data:image/jpeg;base64,${imageBuffer.toString("base64")}`],

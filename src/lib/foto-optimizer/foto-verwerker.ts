@@ -100,6 +100,8 @@ async function verwerkEenFoto(
         model: versies[0].model,
         alternatief_pad: alternatief?.pad ?? null,
         alternatief_model: alternatief?.model ?? null,
+        // Waarom er geen tweede versie is (zonder sleutels), zodat we dat in de database kunnen zien.
+        alternatief_fout: nano.status === "rejected" ? String((nano.reason as Error)?.message ?? nano.reason).slice(0, 300) : null,
       },
       klaar_op: new Date().toISOString(),
     })
