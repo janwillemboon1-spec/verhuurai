@@ -54,6 +54,7 @@ export default function DashboardClient({
   welkom,
   resterendeCredits,
   lid = null,
+  lidNietActief = false,
   woningen = [],
   metingen = [],
   gebruik = { totaal: 0, perWoning: {} },
@@ -65,6 +66,7 @@ export default function DashboardClient({
   welkom: boolean;
   resterendeCredits?: number;
   lid?: { tag: string | null } | null;
+  lidNietActief?: boolean;
   woningen?: DashboardWoning[];
   metingen?: Meting[];
   gebruik?: { totaal: number; perWoning: Record<string, number> };
@@ -180,7 +182,7 @@ export default function DashboardClient({
         {lid ? (
           <LedenDashboard tag={lid.tag} woningen={woningen} metingen={metingen} gebruik={gebruik} />
         ) : !losseAankopenAan() ? (
-          <AlleenLeden compact />
+          <AlleenLeden compact nietActief={lidNietActief} email={email} />
         ) : null}
 
         {/* Listing Optimizer rapporten */}

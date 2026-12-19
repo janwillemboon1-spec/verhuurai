@@ -4,7 +4,8 @@ import { TOOLS_CONFIG } from "@/lib/tools-config";
 import { prijsanker } from "@/lib/verkoop";
 
 // Getoond waar vroeger een losse aankoop kon. HostBoni is nu voor leden van de Superhost Community.
-export function AlleenLeden({ tool, compact = false }: { tool?: string; compact?: boolean }) {
+// nietActief: ingelogd als (oud-)lid, maar opgezegd, gepauzeerd of verlopen. Dan een eigen melding en "Word weer lid".
+export function AlleenLeden({ tool, compact = false, nietActief = false, email }: { tool?: string; compact?: boolean; nietActief?: boolean; email?: string }) {
   const anker = prijsanker();
   const lidWordenUrl = TOOLS_CONFIG.leden.lidWordenUrl;
 
@@ -13,11 +14,17 @@ export function AlleenLeden({ tool, compact = false }: { tool?: string; compact?
       {!compact && <BoniAvatar size={80} className="mx-auto" />}
       <div className="space-y-2">
         <h1 className="font-display text-2xl md:text-3xl text-primary">
-          {tool ? `${tool} is er voor leden` : "HostBoni is er voor leden"}
+          {nietActief ? "Je lidmaatschap is niet actief" : tool ? `${tool} is er voor leden` : "HostBoni is er voor leden"}
         </h1>
-        <p className="text-text-secondary">
-          Alle tools van HostBoni zitten in de Superhost Community. Als lid gebruik je ze gratis, voor al je woningen.
-        </p>
+        {nietActief ? (
+          <p className="text-text-secondary">
+            Je bent ingelogd als {email}. Je lidmaatschap is op dit moment niet actief (opgezegd, gepauzeerd of verlopen), dus de tools voor leden staan uit. Je rapporten blijven bewaard. Klopt dit niet? Laat het ons weten, dan kijken we het na.
+          </p>
+        ) : (
+          <p className="text-text-secondary">
+            Alle tools van HostBoni zitten in de Superhost Community. Als lid gebruik je ze gratis, voor al je woningen.
+          </p>
+        )}
       </div>
 
       <div className="bg-background rounded-xl p-4 text-left space-y-1">
@@ -32,13 +39,15 @@ export function AlleenLeden({ tool, compact = false }: { tool?: string; compact?
 
       <div className="flex flex-col gap-2">
         {lidWordenUrl ? (
-          <a href={lidWordenUrl} className="btn-primary">Word lid van de Superhost Community →</a>
+          <a href={lidWordenUrl} className="btn-primary">{nietActief ? "Word weer lid →" : "Word lid van de Superhost Community →"}</a>
         ) : (
           <Link href="/" className="btn-primary">Meer over de Superhost Community →</Link>
         )}
-        <Link href="/login?next=/dashboard" className="text-sm text-accent hover:underline">
-          Ben je al lid? Log in
-        </Link>
+        {!nietActief && (
+          <Link href="/login?next=/dashboard" className="text-sm text-accent hover:underline">
+            Ben je al lid? Log in
+          </Link>
+        )}
       </div>
 
       <p className="text-xs text-text-secondary">

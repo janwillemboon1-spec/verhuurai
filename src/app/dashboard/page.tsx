@@ -45,11 +45,14 @@ export default async function DashboardPage({
 
   // Ledendeel: lidbanner, start hier, mijn woningen. Mag het dashboard nooit laten crashen.
   let lid: { tag: string | null } | null = null;
+  let lidNietActief = false;
   let woningData: Awaited<ReturnType<typeof haalWoningen>> = { woningen: [], metingen: [] };
   let gebruik = { totaal: 0, perWoning: {} as Record<string, number> };
   try {
     const rij = user.email ? await haalLidRij(user.email) : null;
-    if (beoordeelLidRij(rij) === "lid") {
+    const lidStatus = beoordeelLidRij(rij);
+    lidNietActief = lidStatus === "uitgezet" || lidStatus === "verlopen";
+    if (lidStatus === "lid") {
       lid = { tag: rij?.tag ?? null };
       [woningData, gebruik] = await Promise.all([haalWoningen(user.id), gebruikDezeMaand(user.id)]);
     }
@@ -66,6 +69,7 @@ export default async function DashboardPage({
       welkom={!!searchParams.welkom}
       resterendeCredits={resterendeCredits}
       lid={lid}
+      lidNietActief={lidNietActief}
       woningen={woningData.woningen.map(({ id, naam, kanaal, url }) => ({ id, naam, kanaal, url }))}
       metingen={woningData.metingen}
       gebruik={gebruik}
