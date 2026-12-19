@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
-import { HerverwerkModal } from "@/components/HerverwerkModal";
+import { HerverwerkModal, type GeavanceerdPayload } from "@/components/HerverwerkModal";
 
 interface Bewerking {
   id: string;
@@ -211,6 +211,30 @@ export default function ResultaatPage({ params }: { params: { "sessie-id": strin
         // Cache-buster zodat browser niet de oude versie toont
         setBewerktUrls(prev => ({ ...prev, [id]: `${data.nieuweUrl}?t=${Date.now()}` }));
         // Herlaad vanuit DB zodat de nieuwste bewerkt_pad altijd leidend is
+        laadData();
+      } else {
+        alert(data.error || "Herverwerking mislukt.");
+      }
+    } catch {
+      alert("Verbinding mislukt.");
+    }
+    setHerverwerkBezig(null);
+  };
+
+  const startHerverwerkGeavanceerd = async (payload: GeavanceerdPayload) => {
+    if (!herverwerkModal) return;
+    const id = herverwerkModal;
+    setHerverwerkModal(null);
+    setHerverwerkBezig(id);
+    try {
+      const res = await fetch("/api/foto-optimizer/herverwerk-geavanceerd", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bewerkingId: id, modus: payload.modus, angle: payload.angle, mensen: payload.mensen }),
+      });
+      const data = await res.json();
+      if (res.ok && data.nieuweUrl) {
+        setBewerktUrls(prev => ({ ...prev, [id]: `${data.nieuweUrl}?t=${Date.now()}` }));
         laadData();
       } else {
         alert(data.error || "Herverwerking mislukt.");
@@ -507,6 +531,7 @@ export default function ResultaatPage({ params }: { params: { "sessie-id": strin
       {herverwerkModal && (
         <HerverwerkModal
           onBevestig={(prompt) => startHerverwerk(prompt)}
+          onBevestigGeavanceerd={(payload) => startHerverwerkGeavanceerd(payload)}
           onAnnuleer={() => setHerverwerkModal(null)}
         />
       )}

@@ -1,10 +1,14 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { analyseMetClaude } from "@/lib/foto-optimizer/claude-analyse";
+import {
+  analyseFoto,
+  bouwEnhancementPrompt,
+  voerKwaliteitscheckUit,
+  type EnhancementModus,
+} from "@/lib/foto-optimizer/claude-analyse";
 
 async function verwerkEenFoto(
   sessieId: string,
-  bewerking: { id: string; volgnummer: number; origineel_pad: string },
-  gebruikteUitzonderingen: Set<string>
+  bewerking: { id: string; volgnummer: number; origineel_pad: string }
 ): Promise<void> {
   const admin = createAdminClient();
 
@@ -35,32 +39,51 @@ async function verwerkEenFoto(
     console.error(`[verwerker] Sharp fout foto ${bewerking.volgnummer}, gebruik origineel:`, sharpErr);
   }
 
-  const analyse = await analyseMetClaude(sharpBuffer, gebruikteUitzonderingen);
+  const analyse = await analyseFoto(sharpBuffer);
 
-  if (analyse.overgeslagen) {
-    await admin
-      .from("foto_bewerkingen")
-      .update({
-        status: "overgeslagen",
-        overgeslagen_reden: analyse.overslaanReden,
-        ruimte: analyse.ruimte,
-        analyse_json: { overgeslagen: true, reden: analyse.overslaanReden },
-        klaar_op: new Date().toISOString(),
-      })
-      .eq("id", bewerking.id);
-    return;
-  }
+  // Bij hoog hallucinatierisico direct de terughoudende modus gebruiken, ook bij de eerste poging
+  const modus: EnhancementModus = analyse.risk_of_ai_hallucination === "high" ? "safe" : "premium";
+  const prompt = bouwEnhancementPrompt(analyse, modus);
 
-  let resultBuffer: Buffer;
-  let aiGelukt = true;
+  const { bewerkMetOpenAI } = await import("@/lib/foto-optimizer/openai-bewerking");
+
+  let resultBuffer: Buffer = sharpBuffer;
+  let aiGelukt = false;
+  let qc: Awaited<ReturnType<typeof voerKwaliteitscheckUit>> | null = null;
+  let qcHerkansing: Awaited<ReturnType<typeof voerKwaliteitscheckUit>> | null = null;
+  let pogingen = 1;
 
   try {
-    const { bewerkMetOpenAI } = await import("@/lib/foto-optimizer/openai-bewerking");
-    resultBuffer = await bewerkMetOpenAI(sharpBuffer, analyse.editPrompt, isLandscape);
+    resultBuffer = await bewerkMetOpenAI(sharpBuffer, prompt, isLandscape);
+    aiGelukt = true;
   } catch (aiErr) {
     console.error(`[verwerker] gpt-image-1 fout foto ${bewerking.volgnummer}:`, aiErr);
-    resultBuffer = sharpBuffer;
-    aiGelukt = false;
+  }
+
+  if (aiGelukt) {
+    try {
+      qc = await voerKwaliteitscheckUit(sharpBuffer, resultBuffer);
+    } catch (qcErr) {
+      console.error(`[verwerker] QC-check fout foto ${bewerking.volgnummer}:`, qcErr);
+    }
+
+    // Eén herkansing met de strengere Safe-modus als de QC afkeurt
+    if (qc && qc.approve === false) {
+      pogingen = 2;
+      const retryPrompt = bouwEnhancementPrompt(analyse, "safe", qc.misleading_changes_detected);
+      try {
+        const herkansingBuffer = await bewerkMetOpenAI(sharpBuffer, retryPrompt, isLandscape);
+        resultBuffer = herkansingBuffer;
+        try {
+          qcHerkansing = await voerKwaliteitscheckUit(sharpBuffer, resultBuffer);
+        } catch (qcErr) {
+          console.error(`[verwerker] QC-check herkansing fout foto ${bewerking.volgnummer}:`, qcErr);
+        }
+      } catch (retryErr) {
+        console.error(`[verwerker] Herkansing gpt-image-1 fout foto ${bewerking.volgnummer}:`, retryErr);
+        // resultBuffer blijft de (afgekeurde) eerste poging — beter dan niets leveren
+      }
+    }
   }
 
   const ext = aiGelukt ? "png" : "jpg";
@@ -83,10 +106,14 @@ async function verwerkEenFoto(
     .update({
       bewerkt_pad: bewerktPad,
       status: "klaar",
-      ruimte: analyse.ruimte,
+      ruimte: analyse.room_type,
       analyse_json: {
-        ruimte: analyse.ruimte,
-        editPrompt: analyse.editPrompt,
+        analyse,
+        modus,
+        prompt,
+        qc,
+        qcHerkansing,
+        pogingen,
         aiGelukt,
       },
       klaar_op: new Date().toISOString(),
@@ -119,11 +146,10 @@ export async function verwerkSessie(sessieId: string): Promise<void> {
 
   console.log(`[verwerker] Start verwerking sessie ${sessieId}: ${bewerkingen.length} foto's`);
 
-  const gebruikteUitzonderingen = new Set<string>();
   await Promise.all(
     bewerkingen.map(async (bewerking) => {
       try {
-        await verwerkEenFoto(sessieId, bewerking, gebruikteUitzonderingen);
+        await verwerkEenFoto(sessieId, bewerking);
       } catch (err) {
         console.error(`[verwerker] Foto ${bewerking.volgnummer} mislukt:`, err);
         await admin

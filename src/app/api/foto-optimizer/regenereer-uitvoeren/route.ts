@@ -49,7 +49,8 @@ export async function POST(request: Request) {
         }
 
         // Origineel prompt uit analyse_json ophalen + toelichting toevoegen
-        const origineelPrompt = (bewerking.analyse_json as any)?.editPrompt as string | undefined;
+        // (nieuwe pipeline slaat op onder .prompt; .editPrompt is de oude veldnaam, als fallback voor bestaande sessies)
+        const origineelPrompt = ((bewerking.analyse_json as any)?.prompt ?? (bewerking.analyse_json as any)?.editPrompt) as string | undefined;
         const basisPrompt = origineelPrompt || `Transform this vacation rental photo into a 5-star hotel quality photograph: ${REGELS_BLOK}`;
         const editPrompt = `${basisPrompt} ADDITIONAL CORRECTION FOR THIS SPECIFIC PHOTO: "${bewerking.feedback_toelichting}". Apply this correction specifically for this photo.`;
 
