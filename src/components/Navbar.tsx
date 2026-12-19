@@ -114,7 +114,7 @@ export function Navbar() {
             </Link>
           )}
           {!ingelogd && (
-            <Link href="/dashboard" className="btn-primary text-sm py-2 px-4">
+            <Link href="/superhost-community" className="btn-primary text-sm py-2 px-4">
               {t("community")}
             </Link>
           )}
@@ -201,7 +201,7 @@ export function Navbar() {
             </Link>
           )}
           {!ingelogd && (
-            <Link href="/dashboard" onClick={() => setOpen(false)} className="btn-primary text-center">
+            <Link href="/superhost-community" onClick={() => setOpen(false)} className="btn-primary text-center">
               {t("community")}
             </Link>
           )}

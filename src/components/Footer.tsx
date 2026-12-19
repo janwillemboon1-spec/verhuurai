@@ -24,9 +24,9 @@ export function Footer() {
             <Link href="/algemene-voorwaarden" className="hover:text-white transition-colors">
               Algemene voorwaarden
             </Link>
-            <Link href="/contact" className="hover:text-white transition-colors">
+            <a href="mailto:info@boonvakantieverhuur.nl" className="hover:text-white transition-colors">
               Contact
-            </Link>
+            </a>
           </div>
         </div>
         <div className="mt-8 pt-6 border-t border-white/10 text-center text-xs text-white/40">

@@ -39,7 +39,7 @@ export function AlleenLeden({ tool, compact = false, nietActief = false, email }
 
       <div className="flex flex-col gap-2">
         {lidWordenUrl ? (
-          <a href={lidWordenUrl} className="btn-primary">{nietActief ? "Word weer lid →" : "Word lid van de Superhost Community →"}</a>
+          <a href={nietActief ? TOOLS_CONFIG.leden.afrekenUrl : lidWordenUrl} className="btn-primary">{nietActief ? "Word weer lid →" : "Word lid van de Superhost Community →"}</a>
         ) : (
           <Link href="/" className="btn-primary">Meer over de Superhost Community →</Link>
         )}

@@ -186,7 +186,7 @@ export default function CommunityPage() {
             {fase === "fout" ? (
               <button onClick={() => window.location.reload()} className="btn-primary">Opnieuw proberen</button>
             ) : TOOLS_CONFIG.leden.lidWordenUrl ? (
-              <a href={TOOLS_CONFIG.leden.lidWordenUrl} className="btn-primary">
+              <a href={fase === "uitgezet" ? TOOLS_CONFIG.leden.afrekenUrl : TOOLS_CONFIG.leden.lidWordenUrl} className="btn-primary">
                 {fase === "uitgezet" ? "Word weer lid →" : "Word lid van de Superhost Community →"}
               </a>
             ) : (

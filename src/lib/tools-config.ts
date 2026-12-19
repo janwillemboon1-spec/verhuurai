@@ -23,8 +23,10 @@ export const TOOLS_CONFIG = {
     // Ledenprijs, bevestigd door Jan Willem 18-12-2026.
     prijsPerMaand: 39,
     prijsPerJaar: 350,
-    // Plug&Pay-pagina van de Superhost Community (Jan Willem 18-12-2026). Leeg = knop verwijst naar de homepage.
-    lidWordenUrl: "https://boonvakantieverhuur.plugandpay.com/checkout/membership",
+    // "Word lid"-knoppen gaan eerst naar de salespagina (Jan Willem 19-12-2026), die naar de checkout.
+    lidWordenUrl: "/superhost-community",
+    // Plug&Pay-checkout van de Superhost Community (Jan Willem 18-12-2026). Ook voor "Word weer lid".
+    afrekenUrl: "https://boonvakantieverhuur.plugandpay.com/checkout/membership",
   },
   verkoop: {
     // Besluit Jan Willem 18-12-2026: HostBoni alleen voor leden, geen losse aankopen meer.
