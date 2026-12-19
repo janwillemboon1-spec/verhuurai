@@ -14,6 +14,10 @@ const TOEGESTANE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_MB = 20;
 const MAX_BYTES = MAX_MB * 1024 * 1024;
 
+// Plan A: foto's van de Airbnb-advertentie (alleen leden). Plan B: zelf uploaden.
+const AIRBNB_MAX = 40;
+interface AirbnbFotoItem { url: string; breedte: number | null; bijschrift: string | null; klein: string }
+
 interface FotoItem {
   id: string;
   bestand: File;
@@ -33,6 +37,13 @@ function FotoOptimizerInhoud() {
   const communityToken = searchParams.get("community_token") || "";
   const communityEmail = searchParams.get("email") || "";
   const woningId = searchParams.get("woning") || undefined;
+  const kanViaLink = !!communityToken;
+  const [modus, setModus] = useState<"link" | "upload">(kanViaLink ? "link" : "upload");
+  const [link, setLink] = useState(searchParams.get("url") || "");
+  const [ophalen, setOphalen] = useState(false);
+  const [linkFout, setLinkFout] = useState<string | null>(null);
+  const [airbnbFotos, setAirbnbFotos] = useState<AirbnbFotoItem[]>([]);
+  const [gekozen, setGekozen] = useState<Set<string>>(new Set());
 
   const [naam, setNaam] = useState("");
   const [email, setEmail] = useState(communityEmail);
@@ -47,17 +58,52 @@ function FotoOptimizerInhoud() {
 
   const geldigeFotos = fotos.filter(f => !f.fout);
   const ongeldige = fotos.filter(f => f.fout);
-  const prijs = geldigeFotos.length > 0 ? berekenPrijs(geldigeFotos.length) : null;
+  const viaLink = modus === "link";
+  // Aantal foto's dat bewerkt wordt: aangevinkte Airbnb-foto's of geüploade foto's
+  const aantal = viaLink ? gekozen.size : geldigeFotos.length;
+  const prijs = aantal > 0 ? berekenPrijs(aantal) : null;
   // Leden (via de community-link) betalen niets: de normale prijs wordt doorgestreept.
   const gratis = !!communityToken;
   const euro = (n: number) => `€${n.toFixed(2).replace(".", ",")}`;
-  const teVeel = geldigeFotos.length > FOTO_MAX;
+  const teVeel = viaLink ? gekozen.size > AIRBNB_MAX : geldigeFotos.length > FOTO_MAX;
   const formulierGeldig =
     naam.trim().length >= 2 &&
     email.includes("@") &&
-    geldigeFotos.length >= 1 &&
+    aantal >= 1 &&
     !teVeel &&
     !uploaden;
+
+  const haalOp = async () => {
+    if (!link.trim()) return;
+    setOphalen(true);
+    setLinkFout(null);
+    try {
+      const res = await fetch("/api/foto-optimizer/airbnb", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ link: link.trim(), community_token: communityToken }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Ophalen mislukt");
+      setAirbnbFotos(data.fotos || []);
+      setGekozen(new Set());
+      // Naam van de woning: de titel van de advertentie, aan te passen.
+      if (data.titel) setNaam(String(data.titel).slice(0, 100));
+    } catch (err) {
+      setAirbnbFotos([]);
+      setLinkFout(err instanceof Error ? err.message : "Ophalen mislukt");
+    }
+    setOphalen(false);
+  };
+
+  const wissel = (url: string) => {
+    setGekozen(prev => {
+      const n = new Set(prev);
+      if (n.has(url)) n.delete(url);
+      else if (n.size < AIRBNB_MAX) n.add(url);
+      return n;
+    });
+  };
 
   // Cleanup object URLs on unmount
   useEffect(() => {
@@ -93,6 +139,35 @@ function FotoOptimizerInhoud() {
     setFout(null);
 
     try {
+      if (viaLink) {
+        // Plan A: de server haalt de gekozen foto's bij Airbnb op en zet ze in de opslag.
+        setVoortgang(30);
+        const keuze = airbnbFotos.filter(f => gekozen.has(f.url)).map(f => ({ url: f.url, breedte: f.breedte }));
+        const startRes = await fetch("/api/foto-optimizer/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ naam: naam.trim(), email: email.trim(), airbnbFotos: keuze, community_token: communityToken }),
+        });
+        if (!startRes.ok) {
+          const body = await startRes.json().catch(() => ({}));
+          throw new Error(`Foto's ophalen bij Airbnb mislukt (${startRes.status}): ${body?.error || "onbekend"}`);
+        }
+        const { sessieId } = await startRes.json();
+        setVoortgang(100);
+        const stripeRes = await fetch("/api/foto-optimizer/naar-stripe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessieId, community_token: communityToken, woning_id: woningId }),
+        });
+        if (!stripeRes.ok) {
+          const body = await stripeRes.json().catch(() => ({}));
+          throw new Error(`Starten mislukt (${stripeRes.status}): ${body?.error || "onbekend"}`);
+        }
+        const { stripeUrl } = await stripeRes.json();
+        window.location.href = stripeUrl;
+        return;
+      }
+
       const fotoMeta = geldigeFotos.map((f, i) => ({
         volgnummer: i + 1,
         bestandsnaam: f.bestand.name,
@@ -164,7 +239,7 @@ function FotoOptimizerInhoud() {
             Photo Optimizer
           </h1>
           <p className="text-text-secondary max-w-lg mx-auto leading-relaxed">
-            Upload jouw advertentie foto&apos;s. Boni verbetert ze naar 5-sterren kwaliteit.
+            {kanViaLink ? "Plak de link van je Airbnb-advertentie of upload je foto's." : "Upload jouw advertentie foto's."} Boni verbetert ze naar 5-sterren kwaliteit.
           </p>
         </div>
 
@@ -190,16 +265,16 @@ function FotoOptimizerInhoud() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-primary mb-1.5">
-                Voornaam <span className="text-accent">*</span>
+                {viaLink ? "Naam van je woning" : "Voornaam"} <span className="text-accent">*</span>
               </label>
               <input
                 type="text"
                 value={naam}
                 onChange={e => setNaam(e.target.value)}
-                placeholder="Bijv. Sophie"
+                placeholder={viaLink ? "Wordt ingevuld na het ophalen" : "Bijv. Sophie"}
                 className="input"
                 disabled={uploaden}
-                autoFocus
+                autoFocus={!viaLink}
               />
             </div>
             {ingelogdEmail ? (
@@ -223,8 +298,114 @@ function FotoOptimizerInhoud() {
             )}
           </div>
 
-          {/* Upload zone */}
+          {/* Plan A: Airbnb-link */}
+          {viaLink && (
+            <div className="space-y-3">
+              <label className="block text-sm font-semibold text-primary">
+                Link van je Airbnb-advertentie <span className="text-accent">*</span>
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="url"
+                  inputMode="url"
+                  value={link}
+                  onChange={e => setLink(e.target.value)}
+                  onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); haalOp(); } }}
+                  placeholder="https://www.airbnb.nl/rooms/..."
+                  className="input flex-1"
+                  disabled={uploaden || ophalen}
+                  autoFocus
+                />
+                <button
+                  onClick={haalOp}
+                  disabled={!link.trim() || ophalen || uploaden}
+                  className={`btn-secondary shrink-0 ${!link.trim() ? "opacity-40 cursor-not-allowed" : ""}`}
+                >
+                  {ophalen ? "Ophalen..." : airbnbFotos.length ? "Opnieuw ophalen" : "Foto's ophalen"}
+                </button>
+              </div>
+              {ophalen && <p className="text-xs text-text-secondary">Boni haalt de foto&apos;s van je advertentie op. Dit duurt meestal een paar seconden.</p>}
+              {linkFout && <p className="text-sm text-danger">{linkFout}</p>}
+
+              {airbnbFotos.length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className={`text-sm ${gekozen.size === 0 ? "text-primary font-semibold" : "text-text-secondary"}`}>
+                      {gekozen.size === 0
+                        ? `Kies welke foto's Boni moet verbeteren (max ${AIRBNB_MAX})`
+                        : `${gekozen.size} van ${airbnbFotos.length} gekozen · max ${AIRBNB_MAX}`}
+                    </p>
+                    <div className="flex gap-3 text-xs">
+                      <button
+                        onClick={() => setGekozen(new Set(airbnbFotos.slice(0, AIRBNB_MAX).map(f => f.url)))}
+                        disabled={uploaden}
+                        className="text-accent font-semibold hover:underline"
+                      >
+                        {airbnbFotos.length > AIRBNB_MAX ? `Eerste ${AIRBNB_MAX} kiezen` : "Alles kiezen"}
+                      </button>
+                      {gekozen.size > 0 && (
+                        <button onClick={() => setGekozen(new Set())} disabled={uploaden} className="text-text-secondary hover:underline">
+                          Niets kiezen
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
+                    {airbnbFotos.map((f, i) => {
+                      const aan = gekozen.has(f.url);
+                      const vol = !aan && gekozen.size >= AIRBNB_MAX;
+                      return (
+                        <button
+                          key={f.url}
+                          onClick={() => wissel(f.url)}
+                          disabled={uploaden || vol}
+                          aria-pressed={aan}
+                          title={f.bijschrift || `Foto ${i + 1}`}
+                          className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all ${
+                            aan ? "border-accent ring-2 ring-accent/30" : "border-transparent"
+                          } ${vol ? "opacity-40 cursor-not-allowed" : ""}`}
+                        >
+                          <img src={f.klein} alt={f.bijschrift || ""} className={`w-full h-full object-cover ${aan ? "" : "opacity-80"}`} loading="lazy" />
+                          <span
+                            className={`absolute top-1 right-1 h-5 w-5 rounded-full border-2 flex items-center justify-center text-[11px] font-bold ${
+                              aan ? "bg-accent border-accent text-white" : "bg-white/80 border-white"
+                            }`}
+                            aria-hidden="true"
+                          >
+                            {aan ? "✓" : ""}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {gekozen.size >= AIRBNB_MAX && (
+                    <p className="text-xs text-warning">Je hebt het maximum van {AIRBNB_MAX} foto&apos;s gekozen.</p>
+                  )}
+                </div>
+              )}
+
+              <button
+                onClick={() => { setModus("upload"); setLinkFout(null); }}
+                disabled={uploaden}
+                className="text-sm text-text-secondary hover:text-primary hover:underline"
+              >
+                Liever zelf foto&apos;s uploaden? →
+              </button>
+            </div>
+          )}
+
+          {/* Plan B: upload zone */}
+          {!viaLink && (
           <div>
+            {kanViaLink && (
+              <button
+                onClick={() => setModus("link")}
+                disabled={uploaden}
+                className="text-sm text-accent font-semibold hover:underline mb-3"
+              >
+                ← Foto&apos;s ophalen via je Airbnb-link
+              </button>
+            )}
             <label className="block text-sm font-semibold text-primary mb-2">
               Foto's <span className="text-accent">*</span>
               <span className="text-text-secondary font-normal ml-2 text-xs">
@@ -319,13 +500,14 @@ function FotoOptimizerInhoud() {
               )}
             </div>
           </div>
+          )}
 
           {/* Prijsoverzicht */}
           {prijs && !teVeel && (
             <div className="bg-primary/5 rounded-xl p-4 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="font-semibold text-primary text-sm">
-                  Totaal — {geldigeFotos.length} foto{geldigeFotos.length !== 1 ? "'s" : ""}
+                  Totaal — {aantal} foto{aantal !== 1 ? "'s" : ""}
                 </span>
                 {gratis ? (
                   <span className="flex items-baseline gap-2">
@@ -358,7 +540,7 @@ function FotoOptimizerInhoud() {
               <div className="flex justify-between text-sm">
                 <span className="font-semibold text-primary">
                   {voortgang < 100
-                    ? `📤 Foto's uploaden...`
+                    ? viaLink ? "📥 Foto's ophalen bij Airbnb..." : `📤 Foto's uploaden...`
                     : gratis ? "✓ Upload klaar — even geduld..." : "✓ Upload klaar — doorsturen naar betaling..."}
                 </span>
                 <span className="text-text-secondary">{voortgang}%</span>
@@ -405,7 +587,7 @@ function FotoOptimizerInhoud() {
             ) : prijs ? (
               `Betaal ${euro(prijs.totaal)} en start →`
             ) : (
-              "Voeg foto's toe om te starten"
+              viaLink ? (airbnbFotos.length ? "Kies foto's om te starten" : "Haal eerst je foto's op") : "Voeg foto's toe om te starten"
             )}
           </button>
 

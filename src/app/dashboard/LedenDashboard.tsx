@@ -95,7 +95,9 @@ export function LedenDashboard({
       return;
     }
     if (type === "fotos") {
-      window.location.href = `/community?${new URLSearchParams({ tool: "foto", woning: woning.id })}`;
+      const q = new URLSearchParams({ tool: "foto", woning: woning.id });
+      if (woning.url) q.set("url", woning.url);
+      window.location.href = `/community?${q}`;
       return;
     }
     if (type === "reviews") {

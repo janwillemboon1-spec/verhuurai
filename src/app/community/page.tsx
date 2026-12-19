@@ -13,8 +13,9 @@ type Fase = "laden" | "tools" | "geen_lid" | "uitgezet" | "fout";
 type HpInvoer = "url" | "handmatig";
 
 // woning: vanuit "Mijn woningen" op het dashboard, zodat de foto's als stap bij die woning komen te staan.
-const fotoStartUrl = (token: string, email: string, woning?: string | null) =>
-  `/photo-optimizer/starten?community_token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}${woning ? `&woning=${encodeURIComponent(woning)}` : ""}`;
+// url: de Airbnb-link van die woning, zodat de foto's meteen opgehaald kunnen worden.
+const fotoStartUrl = (token: string, email: string, woning?: string | null, url?: string | null) =>
+  `/photo-optimizer/starten?community_token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}${woning ? `&woning=${encodeURIComponent(woning)}` : ""}${url ? `&url=${encodeURIComponent(url)}` : ""}`;
 
 export default function CommunityPage() {
   const tl = useTranslations("ledenTools");
@@ -84,7 +85,7 @@ export default function CommunityPage() {
           if (tool === "lo") startLO(true);
           if (tool === "foto") {
             navigator.sendBeacon?.("/api/gebruik", new Blob([JSON.stringify({ tool: "foto-optimizer", woning_id: q.get("woning") })], { type: "application/json" }));
-            window.location.replace(fotoStartUrl(data.token, data.email || "", q.get("woning")));
+            window.location.replace(fotoStartUrl(data.token, data.email || "", q.get("woning"), q.get("url")));
           }
         } else {
           setFase(data.status === "uitgezet" || data.status === "verlopen" ? "uitgezet" : "geen_lid");

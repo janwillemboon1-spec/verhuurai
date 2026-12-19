@@ -302,7 +302,7 @@ export default function ResultaatPage({ params }: { params: { "sessie-id": strin
             Jouw bewerkte foto&apos;s zijn klaar!
           </h1>
           <p className="text-text-secondary">
-            {sessie?.naam && `Hey ${sessie.naam} — `}
+            {sessie?.naam && `${sessie.naam} · `}
             {klaare.length} foto{klaare.length !== 1 ? "'s" : ""} bewerkt door Boni.
           </p>
           {metTweeVersies && (
