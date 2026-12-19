@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+// Altijd de actuele stand uit de database: Next.js mag de Supabase-aanroepen hier niet cachen.
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 export async function GET(
   _request: Request,
   { params }: { params: { "sessie-id": string } }

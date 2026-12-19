@@ -12,6 +12,8 @@ interface Bewerking {
   ruimte: string | null;
   origineelUrl: string | null;
   bewerktUrl: string | null;
+  alternatiefUrl: string | null;
+  versie: 1 | 2;
   status: string;
   overgeslagen_reden: string | null;
   feedback_type: string | null;
@@ -62,6 +64,7 @@ export default function ResultaatPage({ params }: { params: { "sessie-id": strin
   const [herverwerkModal, setHerverwerkModal] = useState<string | null>(null);
   const [herverwerkBezig, setHerverwerkBezig] = useState<string | null>(null); // bewerkingId
   const [bewerktUrls, setBewerktUrls] = useState<Record<string, string>>({});
+  const [kiesBezig, setKiesBezig] = useState<string | null>(null);
 
   // Regeneratie state
   const [waarschuwingOpen, setWaarschuwingOpen] = useState(false);
@@ -242,6 +245,25 @@ export default function ResultaatPage({ params }: { params: { "sessie-id": strin
     }
   };
 
+  // Andere versie kiezen: de server wisselt de twee om, daarna opnieuw laden.
+  const kiesVersie = async (bewerkingId: string) => {
+    setKiesBezig(bewerkingId);
+    try {
+      const res = await fetch("/api/foto-optimizer/kies-versie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bewerkingId }),
+      });
+      if (!res.ok) alert("Kiezen mislukt. Probeer het opnieuw.");
+      setBewerktUrls(prev => { const n = { ...prev }; delete n[bewerkingId]; return n; });
+      laadData();
+    } catch {
+      alert("Verbinding mislukt.");
+    }
+    setKiesBezig(null);
+  };
+  const metTweeVersies = bewerkingen.some(b => b.alternatiefUrl);
+
   const downloadZip = async () => {
     setZipLaden(true);
     const link = document.createElement("a");
@@ -283,6 +305,11 @@ export default function ResultaatPage({ params }: { params: { "sessie-id": strin
             {sessie?.naam && `Hey ${sessie.naam} — `}
             {klaare.length} foto{klaare.length !== 1 ? "'s" : ""} bewerkt door Boni.
           </p>
+          {metTweeVersies && (
+            <p className="text-sm text-text-secondary mt-2 max-w-xl mx-auto">
+              Boni maakt van elke foto twee versies. Kies per foto je favoriet: de download bevat jouw keuze.
+            </p>
+          )}
           <div className="flex justify-center gap-3 mt-4 flex-wrap">
             <span className="bg-success/10 text-success text-sm font-semibold px-3 py-1 rounded-full">
               ✓ {klaare.length} bewerkt
@@ -299,7 +326,7 @@ export default function ResultaatPage({ params }: { params: { "sessie-id": strin
         <div className="card p-5 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <p className="font-semibold text-primary">Download alle bewerkte foto&apos;s</p>
-            <p className="text-sm text-text-secondary">{klaare.length} foto&apos;s als ZIP-bestand</p>
+            <p className="text-sm text-text-secondary">{klaare.length} foto&apos;s als ZIP-bestand{metTweeVersies ? ", met de versie die je per foto hebt gekozen" : ""}</p>
           </div>
           <button onClick={downloadZip} disabled={zipLaden} className="btn-primary shrink-0 flex items-center gap-2">
             {zipLaden ? <><svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" /></svg>Bezig...</> : "⬇ Download ZIP"}
@@ -347,6 +374,33 @@ export default function ResultaatPage({ params }: { params: { "sessie-id": strin
                     ) : (
                       <div className="aspect-[3/2] bg-border flex items-center justify-center text-text-secondary text-sm">
                         Geen afbeelding
+                      </div>
+                    )}
+                    {foto.alternatiefUrl && bewerktUrl && (
+                      <div className="px-3 pt-3">
+                        <p className="text-xs font-semibold text-primary mb-1.5">Kies je favoriet</p>
+                        <div className="grid grid-cols-2 gap-2">
+                          {([1, 2] as const).map(nr => {
+                            const gekozen = foto.versie === nr;
+                            const url = gekozen ? bewerktUrl : foto.alternatiefUrl!;
+                            return (
+                              <button
+                                key={nr}
+                                onClick={() => !gekozen && kiesVersie(foto.id)}
+                                disabled={gekozen || kiesBezig === foto.id || bezig}
+                                aria-pressed={gekozen}
+                                className={`relative rounded-lg overflow-hidden border-2 text-left transition-colors ${
+                                  gekozen ? "border-success" : "border-border hover:border-accent/60"
+                                } ${kiesBezig === foto.id ? "opacity-60" : ""}`}
+                              >
+                                <img src={url} alt={`Versie ${nr}`} className="w-full aspect-[3/2] object-cover" loading="lazy" />
+                                <span className={`block text-xs font-semibold px-2 py-1 ${gekozen ? "bg-success text-white" : "bg-background text-text-secondary"}`}>
+                                  {gekozen ? `✓ Versie ${nr} gekozen` : kiesBezig === foto.id ? "Kiezen..." : `Versie ${nr} kiezen`}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
                     <div className="px-3 py-2 flex items-center justify-between gap-2">

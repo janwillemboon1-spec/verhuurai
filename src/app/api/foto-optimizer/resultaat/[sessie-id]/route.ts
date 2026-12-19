@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+// Altijd de actuele stand uit de database: Next.js mag de Supabase-aanroepen hier niet cachen.
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 export async function GET(
   _request: Request,
   { params }: { params: { "sessie-id": string } }
@@ -44,6 +48,11 @@ export async function GET(
       bewerktUrl: bewerktPad
         ? `${base}/storage/v1/object/public/foto-bewerkt/${bewerktPad}`
         : null,
+      // Tweede versie (andere AI), als die er is. De klant kan ermee wisselen.
+      alternatiefUrl: typeof (b.analyse_json as any)?.alternatief_pad === "string" && b.bewerkt_pad
+        ? `${base}/storage/v1/object/public/foto-bewerkt/${(b.analyse_json as any).alternatief_pad}`
+        : null,
+      versie: (b.analyse_json as any)?.model === "nano-banana" ? 2 : 1,
     };
   });
 

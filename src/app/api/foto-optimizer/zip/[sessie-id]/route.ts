@@ -1,6 +1,10 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { zipSync, strToU8 } from "fflate";
 
+// Altijd de actuele stand uit de database: Next.js mag de Supabase-aanroepen hier niet cachen.
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 export const maxDuration = 120;
 
 export async function GET(
@@ -43,7 +47,8 @@ export async function GET(
       if (!blob) return;
       const buffer = await blob.arrayBuffer();
       const ruimteLabel = b.ruimte || "foto";
-      const naam = `${String(b.volgnummer).padStart(3, "0")}_${ruimteLabel}_bewerkt.png`;
+      const ext = b.bewerkt_pad.split(".").pop() || "png";
+      const naam = `${String(b.volgnummer).padStart(3, "0")}_${ruimteLabel}_bewerkt.${ext}`;
       bestanden[naam] = new Uint8Array(buffer);
     })
   );

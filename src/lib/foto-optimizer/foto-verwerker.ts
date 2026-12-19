@@ -51,31 +51,39 @@ async function verwerkEenFoto(
     return;
   }
 
-  let resultBuffer: Buffer;
-  let aiGelukt = true;
+  // Twee versies tegelijk: GPT Image 2.6 (versie 1) en Nano Banana 3 (versie 2). De klant kiest op de resultaatpagina.
+  const { bewerkMetOpenAI } = await import("@/lib/foto-optimizer/openai-bewerking");
+  const { bewerkMetNanoBanana, nanoBananaAan } = await import("@/lib/foto-optimizer/nano-banana");
+  const [gpt, nano] = await Promise.allSettled([
+    bewerkMetOpenAI(sharpBuffer, analyse.editPrompt, isLandscape),
+    nanoBananaAan() ? bewerkMetNanoBanana(sharpBuffer, analyse.editPrompt) : Promise.reject(new Error("FAL_KEY ontbreekt")),
+  ]);
+  if (gpt.status === "rejected") console.error(`[verwerker] GPT Image fout foto ${bewerking.volgnummer}:`, gpt.reason);
+  if (nano.status === "rejected" && nanoBananaAan()) console.error(`[verwerker] Nano Banana fout foto ${bewerking.volgnummer}:`, nano.reason);
 
-  try {
-    const { bewerkMetOpenAI } = await import("@/lib/foto-optimizer/openai-bewerking");
-    resultBuffer = await bewerkMetOpenAI(sharpBuffer, analyse.editPrompt, isLandscape);
-  } catch (aiErr) {
-    console.error(`[verwerker] gpt-image-1 fout foto ${bewerking.volgnummer}:`, aiErr);
-    resultBuffer = sharpBuffer;
-    aiGelukt = false;
+  const basis = `${sessieId}/${String(bewerking.volgnummer).padStart(3, "0")}`;
+  const versies: { pad: string; buffer: Buffer; model: string }[] = [];
+  if (gpt.status === "fulfilled") versies.push({ pad: `${basis}_bewerkt.png`, buffer: gpt.value, model: "gpt" });
+  if (nano.status === "fulfilled") {
+    // Nano Banana levert een grote PNG (2K, 6-8 MB). Als JPEG 95 is hij zo'n 5x kleiner, zonder zichtbaar verschil.
+    const sharp = (await import("sharp")).default;
+    const jpg = await sharp(nano.value).jpeg({ quality: 95, mozjpeg: true }).toBuffer().catch(() => null);
+    versies.push(jpg ? { pad: `${basis}_bewerkt_nb.jpg`, buffer: jpg, model: "nano-banana" } : { pad: `${basis}_bewerkt_nb.png`, buffer: nano.value, model: "nano-banana" });
   }
+  const aiGelukt = versies.length > 0;
+  // Beide AI's mislukt: dan alleen de Sharp-versie, zoals voorheen.
+  if (!aiGelukt) versies.push({ pad: `${basis}_bewerkt.jpg`, buffer: sharpBuffer, model: "sharp" });
 
-  const ext = aiGelukt ? "png" : "jpg";
-  const bewerktPad = `${sessieId}/${String(bewerking.volgnummer).padStart(3, "0")}_bewerkt.${ext}`;
-  const contentType = aiGelukt ? "image/png" : "image/jpeg";
-
-  const { error: uploadError } = await admin.storage
-    .from("foto-bewerkt")
-    .upload(bewerktPad, resultBuffer, { contentType, upsert: true });
-
-  if (uploadError) {
-    throw new Error(`Upload bewerkt mislukt: ${uploadError.message}`);
+  for (const v of versies) {
+    const { error: uploadError } = await admin.storage
+      .from("foto-bewerkt")
+      .upload(v.pad, v.buffer, { contentType: v.pad.endsWith(".png") ? "image/png" : "image/jpeg", upsert: true });
+    if (uploadError) throw new Error(`Upload bewerkt mislukt: ${uploadError.message}`);
   }
+  const bewerktPad = versies[0].pad;
+  const alternatief = versies[1] ?? null;
 
-  console.log(`[verwerker] Upload OK foto ${bewerking.volgnummer}: ${bewerktPad}`);
+  console.log(`[verwerker] Upload OK foto ${bewerking.volgnummer}: ${versies.map((v) => v.model).join(" + ")}`);
 
   // Één gecombineerde update — minder kans op gedeeltelijk succes
   const { error: updateError } = await admin
@@ -88,6 +96,10 @@ async function verwerkEenFoto(
         ruimte: analyse.ruimte,
         editPrompt: analyse.editPrompt,
         aiGelukt,
+        // Gekozen versie staat in bewerkt_pad; de andere hier. Kiezen = deze twee omwisselen.
+        model: versies[0].model,
+        alternatief_pad: alternatief?.pad ?? null,
+        alternatief_model: alternatief?.model ?? null,
       },
       klaar_op: new Date().toISOString(),
     })
