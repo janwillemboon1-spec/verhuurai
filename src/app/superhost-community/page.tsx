@@ -33,7 +33,11 @@ const RESULTATEN = [
   { emoji: "⏱️", titel: "Minder tijd kwijt aan je verhuur", tekst: "De tools doen het zware werk: een gastgids in een paar minuten, een concept-antwoord op een review, bewaking van je kalender." },
 ];
 
+// Ledenquotes letterlijk uit de community op Huddle (verzameld door Hugo, 27-10-2026). Jan Willem 19-12-2026: mogen erop, met voornaam.
 const QUOTES = [
+  { quote: "Ik focus op een fijne gastbeleving en wil graag leren van andere verhuurders. De trainingen, workshops, informatie en tips van Jan Willem vind ik daarbij ook erg waardevol.", naam: "Bibi, Altea", over: "Lid van de community" },
+  { quote: "Na maanden radiostilte (…) Heb ik de laatste tijd het huis opgeknapt, verbouwd, de advertentie geoptimaliseerd (…) en hebben we nu dus eindelijk weer een boeking van 3 weken staan!", naam: "Mandy, Curaçao", over: "Lid van de community" },
+  { quote: "De toeristische verhuur is nieuw voor mij. Ik ben reuze blij dat ik in contact ben gekomen met Jan Willem Boon.", naam: "Yvette, Costa del Sol", over: "Lid van de community" },
   { quote: "Meer duidelijkheid in een wirwar van verhuurland en die templates zijn superhandig.", naam: "Danny", over: "Superhost Community" },
   { quote: "De Host Performance Audit werkt echt fantastisch. Bizar wat een goede actiepunten ik meekreeg. De adviezen heb ik opgevolgd en worden goed ontvangen door gasten!", naam: "Peter, Abcoude", over: "Host Performance Audit" },
   { quote: "Ik deed nooit iets met mijn prijzen, omdat ik geen idee had hoe ik die moest bepalen. Het rapport dat ik kreeg van Boni was ontzettend waardevol voor mij.", naam: "Sophie, Estepona", over: "Prijscalculator" },
