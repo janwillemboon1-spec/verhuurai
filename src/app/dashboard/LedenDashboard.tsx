@@ -176,7 +176,7 @@ export function LedenDashboard({
           <p className="text-sm text-text-secondary">{td("dashboardSub")}</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {[...ledenDiensten(), ...gratisDiensten()].map((d) => (
+          {[...ledenDiensten(), ...gratisDiensten().filter((d) => !(d.sleutel === "prijscalculator" && TOOLS_CONFIG.ledenTools.prijsplan))].map((d) => (
             <a key={d.sleutel} href={d.ledenHref} className="card p-4 flex items-start gap-3 hover:border-accent/40 transition-colors">
               <span className="text-2xl leading-none mt-0.5" aria-hidden="true">{d.emoji}</span>
               <span className="min-w-0">

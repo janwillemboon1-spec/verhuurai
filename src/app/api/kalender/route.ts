@@ -12,8 +12,8 @@ export async function GET(req: NextRequest) {
   const poort = await vereisLedentool("kalender");
   if ("antwoord" in poort) return poort.antwoord;
   try {
-    const woningen = await kalenderOverzicht(poort.lid.userId, poort.lid.email, { vers: req.nextUrl.searchParams.get("vers") === "1" });
-    return NextResponse.json({ woningen });
+    const overzicht = await kalenderOverzicht(poort.lid.userId, poort.lid.email, { vers: req.nextUrl.searchParams.get("vers") === "1" });
+    return NextResponse.json(overzicht);
   } catch (err) {
     console.error("[kalender] overzicht:", err instanceof Error ? err.message : err);
     return NextResponse.json({ error: "Laden mislukt. Probeer het zo opnieuw." }, { status: 500 });
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
         fout = await werkInstellingenBij(userId, email, woningId, body);
         break;
       case "nieuwe-link":
-        fout = await vernieuwLink(userId, email, woningId, body.soort === "export" ? "export" : "schoonmaak");
+        fout = await vernieuwLink(userId, email, woningId, body.soort === "export" ? "export" : body.soort === "schoonmaak-alles" ? "schoonmaak-alles" : "schoonmaak");
         break;
       default:
         fout = "Onbekende actie.";

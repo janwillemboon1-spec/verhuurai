@@ -141,12 +141,34 @@ export async function werkInstellingenBij(
 }
 
 /** Nieuwe geheime code: de oude link werkt daarna niet meer. */
-export async function vernieuwLink(userId: string, email: string, woningId: string, soort: "export" | "schoonmaak"): Promise<string | null> {
+export async function vernieuwLink(userId: string, email: string, woningId: string, soort: "export" | "schoonmaak" | "schoonmaak-alles"): Promise<string | null> {
+  if (soort === "schoonmaak-alles") {
+    if (!(await zorgVoorHost(userId, email))) return "Deze link is nog niet beschikbaar.";
+    await db().from("kalender_hosts").update({ schoonmaak_token: nieuwToken(), bijgewerkt_op: new Date().toISOString() }).eq("user_id", userId);
+    return null;
+  }
   if (!(await eigenWoning(userId, woningId))) return "Woning niet gevonden.";
   await zorgVoorInstellingen(userId, email, woningId);
   const kolom = soort === "export" ? "export_token" : "schoonmaak_token";
   await db().from("kalender_woningen").update({ [kolom]: nieuwToken(), bijgewerkt_op: new Date().toISOString() }).eq("woning_id", woningId).eq("user_id", userId);
   return null;
+}
+
+/**
+ * Eén schoonmaaklink voor alle woningen van de host (als één schoonmaker alles doet).
+ * Geeft null als de tabel kalender_hosts er (nog) niet is: dan valt alleen deze link weg.
+ */
+export async function zorgVoorHost(userId: string, email: string): Promise<string | null> {
+  try {
+    const { data, error } = await db().from("kalender_hosts").select("schoonmaak_token").eq("user_id", userId).maybeSingle();
+    if (error) return null;
+    if (data) return (data as { schoonmaak_token: string }).schoonmaak_token;
+    const token = nieuwToken();
+    const { error: fout } = await db().from("kalender_hosts").insert({ user_id: userId, email: email.toLowerCase().trim(), schoonmaak_token: token });
+    return fout ? null : token;
+  } catch {
+    return null;
+  }
 }
 
 // ── Feeds ──────────────────────────────────────────────────────────────────────
@@ -211,9 +233,10 @@ function exportLinks(token: string): WoningOverzicht["exportLinks"] {
 }
 
 /** Het complete overzicht voor de host: alle woningen met links, waarschuwingen en wissels. */
-export async function kalenderOverzicht(userId: string, email: string, opties: { vers?: boolean } = {}): Promise<WoningOverzicht[]> {
+export async function kalenderOverzicht(userId: string, email: string, opties: { vers?: boolean } = {}): Promise<{ woningen: WoningOverzicht[]; schoonmaakAlles: string | null }> {
   const { woningen } = await haalWoningen(userId);
-  if (!woningen.length) return [];
+  if (!woningen.length) return { woningen: [], schoonmaakAlles: null };
+  const hostToken = woningen.length > 1 ? await zorgVoorHost(userId, email) : null;
   const ids = woningen.map((w) => w.id);
   const instellingen = await Promise.all(woningen.map((w) => zorgVoorInstellingen(userId, email, w.id)));
   const feeds = await actieveFeeds(ids);
@@ -221,7 +244,7 @@ export async function kalenderOverzicht(userId: string, email: string, opties: {
   const vandaag = vandaagNL();
   const afvinken = await afvinkStatus(ids, vandaag);
 
-  return woningen.map((w, i) => {
+  const lijst = woningen.map((w, i) => {
     const inst = instellingen[i];
     const eigen = opgehaald.filter((o) => o.feed.woning_id === w.id);
     const bezet = voegSamen(eigen.filter((o) => o.res.items).map((o) => ({ kanaal: o.feed.kanaal, items: o.res.items! })));
@@ -249,6 +272,7 @@ export async function kalenderOverzicht(userId: string, email: string, opties: {
       schoonmaakLink: `${basisUrl()}/schoonmaak/${inst.schoonmaak_token}`,
     };
   });
+  return { woningen: lijst, schoonmaakAlles: hostToken ? `${basisUrl()}/schoonmaak/${hostToken}` : null };
 }
 
 // ── Openbare links (export en schoonmaker) ──────────────────────────────────────
@@ -283,48 +307,79 @@ export async function exportKalender(token: string, zonder: KalenderKanaal | und
 }
 
 export interface SchoonmaakOverzicht {
-  woningNaam: string;
-  checklist: string[];
+  titel: string; // woningnaam, of leeg bij alle woningen samen
+  meerdere: boolean;
+  woningen: { id: string; naam: string; checklist: string[] }[];
   wissels: WisselMetStatus[];
   compleet: boolean;
 }
 
-/** Wat de schoonmaker ziet: alleen woningnaam, datums, tijden en de checklist. Geen gastgegevens. */
-export async function schoonmaakOverzicht(token: string): Promise<SchoonmaakOverzicht | "niet-gevonden" | "geen-lid"> {
-  const gevonden = await viaToken("schoonmaak_token", token);
-  if (!gevonden || !gevonden.woning || gevonden.woning.gearchiveerd) return "niet-gevonden";
-  if (!gevonden.lid) return "geen-lid";
-  const { inst, woning } = gevonden;
-  const feeds = await actieveFeeds([inst.woning_id]);
-  const opgehaald = await haalFeedsOp(feeds, false);
-  const bezet = voegSamen(opgehaald.filter((o) => o.res.items).map((o) => ({ kanaal: o.feed.kanaal, items: o.res.items! })));
-  const vandaag = vandaagNL();
-  const afvinken = await afvinkStatus([inst.woning_id], plusDagen(vandaag, -1));
-  const wissels = maakWissels(bezet, plusDagen(vandaag, -1), plusDagen(vandaag, 21)).map((x) => {
-    const status = afvinken.get(`${inst.woning_id}|${x.datum}`);
-    return {
-      woningId: inst.woning_id, woningNaam: woning.naam, datum: x.datum,
-      uitcheckTijd: inst.uitcheck_tijd, incheckTijd: inst.incheck_tijd,
-      volgendeAankomst: x.volgendeAankomst, zelfdeDag: x.zelfdeDag, kanalen: [],
-      afgevinkt: status?.afgevinkt ?? [], klaar: status?.klaar ?? false,
-    };
-  });
-  return { woningNaam: woning.naam, checklist: inst.checklist, wissels, compleet: opgehaald.every((o) => o.res.items !== null) };
+type Bereik = { lid: boolean; titel: string; meerdere: boolean; woningen: { id: string; naam: string; inst: InstellingRij }[] };
+
+/** Zoekt bij een schoonmaakcode de woning(en): eerst een link per woning, anders de link voor alle woningen. */
+async function schoonmaakBereik(token: string): Promise<Bereik | null> {
+  if (!TOKEN.test(token)) return null;
+  const perWoning = await viaToken("schoonmaak_token", token);
+  if (perWoning) {
+    if (!perWoning.woning || perWoning.woning.gearchiveerd) return null;
+    return { lid: perWoning.lid, titel: perWoning.woning.naam, meerdere: false, woningen: [{ id: perWoning.woning.id, naam: perWoning.woning.naam, inst: perWoning.inst }] };
+  }
+  const { data: host, error } = await db().from("kalender_hosts").select("user_id, email").eq("schoonmaak_token", token).maybeSingle();
+  if (error || !host) return null;
+  const { user_id, email } = host as { user_id: string; email: string };
+  let lid = false;
+  try { lid = beoordeelLidRij(await haalLidRij(email)) === "lid"; } catch { lid = false; }
+  const { woningen } = await haalWoningen(user_id);
+  const inst = await Promise.all(woningen.map((w) => zorgVoorInstellingen(user_id, email, w.id)));
+  return { lid, titel: "", meerdere: true, woningen: woningen.map((w, i) => ({ id: w.id, naam: w.naam, inst: inst[i] })) };
 }
 
-/** De schoonmaker vinkt af. Alleen voor wisseldagen van gisteren tot 3 weken vooruit. */
-export async function zetAfvinken(token: string, invoer: { datum?: unknown; afgevinkt?: unknown; klaar?: unknown }): Promise<string | null> {
-  const gevonden = await viaToken("schoonmaak_token", token);
-  if (!gevonden || !gevonden.woning || !gevonden.lid) return "niet-gevonden";
+/** Wat de schoonmaker ziet: alleen woningnaam, datums, tijden en de checklist. Geen gastgegevens. */
+export async function schoonmaakOverzicht(token: string): Promise<SchoonmaakOverzicht | "niet-gevonden" | "geen-lid"> {
+  const bereik = await schoonmaakBereik(token);
+  if (!bereik) return "niet-gevonden";
+  if (!bereik.lid) return "geen-lid";
+  const ids = bereik.woningen.map((w) => w.id);
+  const opgehaald = await haalFeedsOp(await actieveFeeds(ids), false);
+  const vandaag = vandaagNL();
+  const afvinken = await afvinkStatus(ids, plusDagen(vandaag, -1));
+  const wissels = bereik.woningen.flatMap((w) => {
+    const eigen = opgehaald.filter((o) => o.feed.woning_id === w.id && o.res.items);
+    const bezet = voegSamen(eigen.map((o) => ({ kanaal: o.feed.kanaal, items: o.res.items! })));
+    return maakWissels(bezet, plusDagen(vandaag, -1), plusDagen(vandaag, 21)).map((x) => {
+      const status = afvinken.get(`${w.id}|${x.datum}`);
+      return {
+        woningId: w.id, woningNaam: w.naam, datum: x.datum,
+        uitcheckTijd: w.inst.uitcheck_tijd, incheckTijd: w.inst.incheck_tijd,
+        volgendeAankomst: x.volgendeAankomst, zelfdeDag: x.zelfdeDag, kanalen: [],
+        afgevinkt: status?.afgevinkt ?? [], klaar: status?.klaar ?? false,
+      };
+    });
+  }).sort((a, b) => a.datum.localeCompare(b.datum) || a.woningNaam.localeCompare(b.woningNaam));
+  return {
+    titel: bereik.titel,
+    meerdere: bereik.meerdere,
+    woningen: bereik.woningen.map((w) => ({ id: w.id, naam: w.naam, checklist: schoonChecklist(w.inst.checklist) })),
+    wissels,
+    compleet: opgehaald.every((o) => o.res.items !== null),
+  };
+}
+
+/** De schoonmaker vinkt af. Alleen voor wisseldagen van gisteren tot 3 weken vooruit, en alleen voor woningen achter deze link. */
+export async function zetAfvinken(token: string, invoer: { woningId?: unknown; datum?: unknown; afgevinkt?: unknown; klaar?: unknown }): Promise<string | null> {
+  const bereik = await schoonmaakBereik(token);
+  if (!bereik || !bereik.lid) return "niet-gevonden";
+  const woning = bereik.meerdere ? bereik.woningen.find((w) => w.id === invoer.woningId) : bereik.woningen[0];
+  if (!woning) return "niet-gevonden";
   const datum = typeof invoer.datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(invoer.datum) ? invoer.datum : null;
   const vandaag = vandaagNL();
   if (!datum || datum < plusDagen(vandaag, -1) || datum > plusDagen(vandaag, 21)) return "datum";
-  const toegestaan = new Set(gevonden.inst.checklist);
+  const toegestaan = new Set(schoonChecklist(woning.inst.checklist));
   const afgevinkt = schoonChecklist(invoer.afgevinkt).filter((x) => toegestaan.has(x));
-  const rij = { woning_id: gevonden.inst.woning_id, datum, afgevinkt, klaar: invoer.klaar === true, bijgewerkt_op: new Date().toISOString() };
-  const { data: bestaand } = await db().from("schoonmaak_afvinken").select("woning_id").eq("woning_id", rij.woning_id).eq("datum", datum).maybeSingle();
+  const rij = { woning_id: woning.id, datum, afgevinkt, klaar: invoer.klaar === true, bijgewerkt_op: new Date().toISOString() };
+  const { data: bestaand } = await db().from("schoonmaak_afvinken").select("woning_id").eq("woning_id", woning.id).eq("datum", datum).maybeSingle();
   const { error } = bestaand
-    ? await db().from("schoonmaak_afvinken").update({ afgevinkt: rij.afgevinkt, klaar: rij.klaar, bijgewerkt_op: rij.bijgewerkt_op }).eq("woning_id", rij.woning_id).eq("datum", datum)
+    ? await db().from("schoonmaak_afvinken").update({ afgevinkt: rij.afgevinkt, klaar: rij.klaar, bijgewerkt_op: rij.bijgewerkt_op }).eq("woning_id", woning.id).eq("datum", datum)
     : await db().from("schoonmaak_afvinken").insert(rij);
   return error ? "opslaan" : null;
 }

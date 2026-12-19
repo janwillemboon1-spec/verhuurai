@@ -446,7 +446,10 @@
     "nieuweSchoonmaakVraag": "De oude link werkt daarna niet meer. Doorgaan?",
     "checklistKop": "Checklist",
     "checklistUitleg": "Eén punt per regel, maximaal 20.",
-    "mislukt": "Er ging iets mis. Probeer het opnieuw."
+    "mislukt": "Er ging iets mis. Probeer het opnieuw.",
+    "schoonmakerAllesKop": "Eén link voor alle woningen",
+    "schoonmakerAllesUitleg": "Doet één schoonmaker al je woningen? Stuur dan deze link. Daarin staan de wissels van alle woningen samen, met per woning de eigen checklist.",
+    "schoonmakerWoningKop": "Link voor alleen {naam}"
   },
   "schoonmaak": {
     "titel": "Schoonmaaklijst",
@@ -460,6 +463,7 @@
     "klaarKnop": "Klaar met deze wissel",
     "nietKlaar": "Toch nog niet klaar",
     "klaarLabel": "Klaar ✓",
-    "opslaanMislukt": "Opslaan lukte niet. Controleer je internet en probeer het opnieuw."
+    "opslaanMislukt": "Opslaan lukte niet. Controleer je internet en probeer het opnieuw.",
+    "alleWoningen": "Alle woningen"
   }
 }

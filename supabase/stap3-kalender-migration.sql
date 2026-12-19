@@ -41,7 +41,17 @@ CREATE TABLE IF NOT EXISTS schoonmaak_afvinken (
   PRIMARY KEY (woning_id, datum)
 );
 
+-- Eén schoonmaaklink voor alle woningen van een host (als één schoonmaker alles doet). Toegevoegd 19-12-2026.
+CREATE TABLE IF NOT EXISTS kalender_hosts (
+  user_id UUID PRIMARY KEY,
+  email TEXT NOT NULL,                          -- eigenaar; de link werkt alleen zolang dit adres lid is
+  schoonmaak_token TEXT NOT NULL UNIQUE,
+  aangemaakt_op TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  bijgewerkt_op TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Alleen de server (service role) leest en schrijft; geen policies = geen directe toegang voor gebruikers.
 ALTER TABLE kalender_woningen ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kalender_feeds ENABLE ROW LEVEL SECURITY;
 ALTER TABLE schoonmaak_afvinken ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kalender_hosts ENABLE ROW LEVEL SECURITY;

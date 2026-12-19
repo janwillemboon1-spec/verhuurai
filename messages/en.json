@@ -446,7 +446,10 @@
     "nieuweSchoonmaakVraag": "The old link will stop working. Continue?",
     "checklistKop": "Checklist",
     "checklistUitleg": "One item per line, up to 20.",
-    "mislukt": "Something went wrong. Please try again."
+    "mislukt": "Something went wrong. Please try again.",
+    "schoonmakerAllesKop": "One link for all properties",
+    "schoonmakerAllesUitleg": "Does one cleaner do all your properties? Send this link. It shows the turnovers of all properties together, each with its own checklist.",
+    "schoonmakerWoningKop": "Link for {naam} only"
   },
   "schoonmaak": {
     "titel": "Cleaning list",
@@ -460,6 +463,7 @@
     "klaarKnop": "Done with this turnover",
     "nietKlaar": "Not done after all",
     "klaarLabel": "Done ✓",
-    "opslaanMislukt": "Saving didn't work. Check your connection and try again."
+    "opslaanMislukt": "Saving didn't work. Check your connection and try again.",
+    "alleWoningen": "All properties"
   }
 }

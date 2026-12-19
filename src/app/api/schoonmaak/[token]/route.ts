@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 // Nooit databasevragen cachen: lidmaatschap, links en codes moeten altijd actueel zijn.
 export const fetchCache = "force-no-store";
 
-// De schoonmaker (zonder account) vinkt punten af voor een wisseldag: { datum, afgevinkt: string[], klaar }.
+// De schoonmaker (zonder account) vinkt punten af voor een wisseldag: { woningId, datum, afgevinkt: string[], klaar }.
 export async function POST(req: NextRequest, { params }: { params: { token: string } }) {
   if (!ledenToolAan("kalender")) return NextResponse.json({ error: "Niet gevonden" }, { status: 404 });
   const body = await req.json().catch(() => ({}));

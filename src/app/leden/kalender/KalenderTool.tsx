@@ -34,6 +34,7 @@ export function KalenderTool() {
   const [nieuweWoning, setNieuweWoning] = useState("");
   const [inst, setInst] = useState({ minNachten: 2, incheckTijd: "15:00", uitcheckTijd: "10:00" });
   const [checklist, setChecklist] = useState("");
+  const [schoonmaakAlles, setSchoonmaakAlles] = useState<string | null>(null);
 
   const datum = useCallback((d: string, metDag = false) =>
     new Date(`${d}T12:00:00`).toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", { ...(metDag ? { weekday: "short" } : {}), day: "numeric", month: "short" }), [locale]);
@@ -45,6 +46,7 @@ export function KalenderTool() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setWoningen(data.woningen);
+      setSchoonmaakAlles(data.schoonmaakAlles ?? null);
       setGekozen((g) => (data.woningen.some((w: WoningOverzicht) => w.id === g) ? g : data.woningen[0]?.id ?? ""));
     } catch (err) {
       setFout(err instanceof Error && err.message ? err.message : t("mislukt"));
@@ -301,6 +303,19 @@ export function KalenderTool() {
                   )}
                 </div>
 
+                {schoonmaakAlles && (
+                  <div className="card p-5 space-y-3">
+                    <h2 className="font-display text-xl text-primary">{t("schoonmakerAllesKop")}</h2>
+                    <p className="text-sm text-text-secondary">{t("schoonmakerAllesUitleg")}</p>
+                    <div className="flex items-center gap-2 rounded-xl border border-border p-3">
+                      <span className="text-xs text-text-secondary truncate flex-1 min-w-0">{schoonmaakAlles}</span>
+                      <KopieerKnop tekst={schoonmaakAlles} label={t("kopieer")} klaar={t("gekopieerd")} />
+                      <a href={schoonmaakAlles} target="_blank" rel="noreferrer" className="text-xs font-semibold text-accent shrink-0 hover:underline">{t("openLink")}</a>
+                    </div>
+                    <button onClick={() => confirm(t("nieuweSchoonmaakVraag")) && actie("schoonmaak-alles", { actie: "nieuwe-link", soort: "schoonmaak-alles" })} className="text-xs text-text-secondary hover:underline">{t("nieuweSchoonmaak")}</button>
+                  </div>
+                )}
+
                 {woningen.length > 1 && (
                   <label className="block">
                     <span className="text-xs font-semibold text-text-secondary uppercase">{t("kiesWoning")}</span>
@@ -313,7 +328,7 @@ export function KalenderTool() {
                 {woning && (
                   <>
                     <div className="card p-5 space-y-3">
-                      <h2 className="font-display text-xl text-primary">{t("schoonmakerKop")}{woningen.length > 1 ? `: ${woning.naam}` : ""}</h2>
+                      <h2 className="font-display text-xl text-primary">{woningen.length > 1 ? t("schoonmakerWoningKop", { naam: woning.naam }) : t("schoonmakerKop")}</h2>
                       <p className="text-sm text-text-secondary">{t("schoonmakerUitleg")}</p>
                       <div className="flex items-center gap-2 rounded-xl border border-border p-3">
                         <span className="text-xs text-text-secondary truncate flex-1 min-w-0">{woning.schoonmaakLink}</span>
