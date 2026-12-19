@@ -34,6 +34,14 @@ const RESULTATEN = [
 ];
 
 // Ledenquotes letterlijk uit de community op Huddle (verzameld door Hugo, 27-10-2026). Jan Willem 19-12-2026: mogen erop, met voornaam.
+// Cijfers van Jan Willem zelf, van zijn eerdere salespagina (vault/company.md, SRC-003/SRC-005). Niet onafhankelijk geverifieerd.
+const CIJFERS = [
+  { getal: "10+", label: "jaar verhuurervaring" },
+  { getal: "70+", label: "huiseigenaren geholpen" },
+  { getal: "10.000+", label: "boekingen afgehandeld" },
+  { getal: "50.000+", label: "nachten verhuurd" },
+];
+
 const QUOTES = [
   { quote: "Ik focus op een fijne gastbeleving en wil graag leren van andere verhuurders. De trainingen, workshops, informatie en tips van Jan Willem vind ik daarbij ook erg waardevol.", naam: "Bibi, Altea", over: "Lid van de community" },
   { quote: "Na maanden radiostilte (…) Heb ik de laatste tijd het huis opgeknapt, verbouwd, de advertentie geoptimaliseerd (…) en hebben we nu dus eindelijk weer een boeking van 3 weken staan!", naam: "Mandy, Curaçao", over: "Lid van de community" },
@@ -94,6 +102,21 @@ export default async function SuperhostCommunityPage() {
         </div>
       </section>
 
+      {/* Cijfers van Jan Willem */}
+      <section className="bg-primary text-white py-10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-y-8 gap-x-4 text-center">
+            {CIJFERS.map((c) => (
+              <div key={c.label}>
+                <p className="font-display text-4xl sm:text-5xl font-bold">{c.getal}</p>
+                <p className="text-sm text-white/75 mt-1">{c.label}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-center text-xs text-white/60 mt-6">Jan Willem Boon, verhuurder sinds 2014 in Nederland en op Curaçao</p>
+        </div>
+      </section>
+
       {/* Wat je krijgt */}
       <section id="wat-je-krijgt" className="section bg-surface scroll-mt-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
@@ -133,7 +156,21 @@ export default async function SuperhostCommunityPage() {
               </div>
             ))}
           </div>
-          <div className="mt-8 card p-6 bg-success/5 border-success/30 text-center">
+          <div className="mt-8 card p-6 md:p-8 border-accent/30">
+            <p className="text-xs font-semibold text-accent uppercase tracking-wide mb-2">Uit de praktijk</p>
+            <div className="flex flex-col md:flex-row md:items-center gap-6">
+              <div className="flex-1">
+                <p className="font-display text-xl font-bold text-primary">+18% omzet voor één woning</p>
+                <p className="text-text-secondary text-sm mt-1">Na het optimaliseren van de advertentie en de prijzen steeg de omzet van een woning die ik beheer van €33.457 naar €39.603. Dezelfde aanpak leer je in de community.</p>
+              </div>
+              <div className="flex items-center gap-3 font-display font-bold text-primary shrink-0">
+                <span className="text-xl text-text-secondary line-through decoration-1">€33.457</span>
+                <span className="text-accent">→</span>
+                <span className="text-3xl text-success">€39.603</span>
+              </div>
+            </div>
+          </div>
+          <div className="mt-6 card p-6 bg-success/5 border-success/30 text-center">
             <p className="font-display text-xl font-bold text-primary">Terugverdiend na één boeking</p>
             <p className="text-text-secondary text-sm mt-1">Eén extra nacht per kwartaal is al genoeg om je lidmaatschap ruim terug te verdienen.</p>
           </div>
@@ -171,7 +208,10 @@ export default async function SuperhostCommunityPage() {
             <div className="text-center md:text-left">
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-primary mb-3">Hoi, ik ben Jan Willem</h2>
               <p className="text-text-secondary leading-relaxed">
-                Met Boon Vakantieverhuur beheer ik de prijzen en advertenties van tientallen vakantiewoningen. Wat daar werkt, deel ik in de Superhost Community: in de trainingen, in de maandelijkse workshop en in mijn antwoorden op jouw vragen. En de tools van Boni heb ik gebouwd om jou het zware werk uit handen te nemen.
+                In 2014 begon ik met verhuren via Airbnb, zonder enige ervaring. In 2016 startte ik mijn eigen beheerbedrijf en deed ik alles zelf: foto&apos;s, advertenties, prijzen, inchecken, schoonmaak, onderhoud en reviews. Inmiddels heb ik meer dan 70 huiseigenaren geholpen en meer dan 10.000 boekingen afgehandeld. Met Boon Vakantieverhuur beheer ik nu de prijzen en advertenties van bijna 40 vakantiewoningen.
+              </p>
+              <p className="text-text-secondary leading-relaxed mt-3">
+                Wat daar werkt, deel ik in de Superhost Community: geen theorie, maar wat ik elke dag in de praktijk zie. En de tools van Boni heb ik gebouwd om jou het zware werk uit handen te nemen.
               </p>
             </div>
           </div>
