@@ -42,6 +42,17 @@ const CIJFERS = [
   { getal: "50.000+", label: "nachten verhuurd" },
 ];
 
+// Markten van de woningen in beheer: de 39 actieve listings in PriceLabs (gelezen 19-12-2026). Alleen regio's, geen adressen.
+const MARKTEN = [
+  { vlag: "🇳🇱", land: "Nederland", regio: "Amsterdam en omgeving, Friesland, Brabant" },
+  { vlag: "🇪🇸", land: "Spanje", regio: "Gran Canaria" },
+  { vlag: "🇫🇷", land: "Frankrijk", regio: "" },
+  { vlag: "🇮🇹", land: "Italië", regio: "Lago Maggiore" },
+  { vlag: "🇦🇹", land: "Oostenrijk", regio: "Tirol" },
+  { vlag: "🇨🇼", land: "Curaçao", regio: "" },
+  { vlag: "🇮🇩", land: "Indonesië", regio: "Bali" },
+];
+
 const QUOTES = [
   { quote: "Ik focus op een fijne gastbeleving en wil graag leren van andere verhuurders. De trainingen, workshops, informatie en tips van Jan Willem vind ik daarbij ook erg waardevol.", naam: "Bibi, Altea", over: "Lid van de community" },
   { quote: "Na maanden radiostilte (…) Heb ik de laatste tijd het huis opgeknapt, verbouwd, de advertentie geoptimaliseerd (…) en hebben we nu dus eindelijk weer een boeking van 3 weken staan!", naam: "Mandy, Curaçao", over: "Lid van de community" },
@@ -112,6 +123,18 @@ export default async function SuperhostCommunityPage() {
                 <p className="text-sm text-white/75 mt-1">{c.label}</p>
               </div>
             ))}
+          </div>
+          <div className="mt-10 pt-8 border-t border-white/15 text-center">
+            <p className="font-display text-xl sm:text-2xl font-bold">Mijn klanten verhuren in {MARKTEN.length} landen</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {MARKTEN.map((m) => (
+                <span key={m.land} className="inline-flex items-center gap-2 bg-white/10 rounded-full px-3 py-1.5 text-sm">
+                  <span aria-hidden="true">{m.vlag}</span>
+                  <span className="font-semibold">{m.land}</span>
+                  {m.regio && <span className="text-white/65">· {m.regio}</span>}
+                </span>
+              ))}
+            </div>
           </div>
           <p className="text-center text-xs text-white/60 mt-6">Jan Willem Boon, verhuurder sinds 2014 in Nederland en op Curaçao</p>
         </div>
