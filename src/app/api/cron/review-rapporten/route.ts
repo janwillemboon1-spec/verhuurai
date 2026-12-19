@@ -162,7 +162,7 @@ export async function GET(request: Request) {
         );
 
         await resend.emails.send({
-          from: "Boni van VerhuurAI <boni@verhuurai.nl>",
+          from: "Boni van Host Boni <boni@verhuurai.nl>",
           to: email,
           subject: `📊 Jouw review rapport is klaar — ${periodeOmschrijving}`,
           html,

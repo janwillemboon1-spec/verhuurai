@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       titel: "1. Wie zijn wij",
       inhoud: (
         <p className={tekst}>
-          HostBoni (hostboni.com) is een dienst van de eenmanszaak Boon Vakantieverhuur, Amstelveenseweg 14 te Amsterdam, KvK 73846384. Wij zijn verantwoordelijk voor de verwerking van je persoonsgegevens zoals in deze verklaring beschreven. Vragen? Mail naar{" "}
+          HostBoni (hostboni.com) is een dienst van de eenmanszaak Boon Vakantieverhuur, Hunzestraat 111-2, 1079 VX Amsterdam, KvK 73846384. Wij zijn verantwoordelijk voor de verwerking van je persoonsgegevens zoals in deze verklaring beschreven. Vragen? Mail naar{" "}
           <a href="mailto:info@boonvakantieverhuur.nl" className="text-accent underline">info@boonvakantieverhuur.nl</a>.
         </p>
       ),
@@ -147,7 +147,7 @@ export default function PrivacyPage() {
 
         <div className="card p-6 bg-surface text-center space-y-1">
           <p className="text-sm font-semibold text-primary">Boon Vakantieverhuur — HostBoni</p>
-          <p className="text-xs text-text-secondary">Amstelveenseweg 14 te Amsterdam · KvK 73846384</p>
+          <p className="text-xs text-text-secondary">Hunzestraat 111-2, 1079 VX Amsterdam · KvK 73846384</p>
           <p className="text-xs text-text-secondary">info@boonvakantieverhuur.nl</p>
         </div>
       </div>

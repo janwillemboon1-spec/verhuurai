@@ -5,7 +5,7 @@ export default function AlgemeneVoorwaardenPage() {
 
         <div>
           <h1 className="font-display text-4xl font-bold text-primary mb-2">Algemene Voorwaarden</h1>
-          <p className="text-text-secondary text-sm">HostBoni — Boon Vakantieverhuur · Laatst bijgewerkt: 9 juni 2026</p>
+          <p className="text-text-secondary text-sm">HostBoni — Boon Vakantieverhuur · Laatst bijgewerkt: 19 december 2026</p>
         </div>
 
         {[
@@ -14,7 +14,7 @@ export default function AlgemeneVoorwaardenPage() {
             inhoud: (
               <ol className="list-decimal list-inside space-y-2 text-text-secondary text-sm leading-relaxed">
                 <li><strong className="text-primary">HostBoni</strong>: de online dienst en het platform dat bereikbaar is via hostboni.com (en hostboni.nl), een handelsnaam en activiteit van de eenmanszaak Boon Vakantieverhuur.</li>
-                <li><strong className="text-primary">Boon Vakantieverhuur / wij / ons</strong>: de eenmanszaak Boon Vakantieverhuur, gevestigd te Amstelveenseweg 14 te Amsterdam, ingeschreven bij de Kamer van Koophandel onder nummer 73846384, btw-identificatienummer NL004777254B37, e-mail info@boonvakantieverhuur.nl.</li>
+                <li><strong className="text-primary">Boon Vakantieverhuur / wij / ons</strong>: de eenmanszaak Boon Vakantieverhuur, gevestigd aan de Hunzestraat 111-2, 1079 VX Amsterdam, ingeschreven bij de Kamer van Koophandel onder nummer 73846384, btw-identificatienummer NL004777254B37, e-mail info@boonvakantieverhuur.nl.</li>
                 <li><strong className="text-primary">Gebruiker / je / jij</strong>: iedere natuurlijke persoon of rechtspersoon die gebruikmaakt van HostBoni, ongeacht of dit gratis of betaald gebeurt.</li>
                 <li><strong className="text-primary">Consument</strong>: een Gebruiker die niet handelt in de uitoefening van een beroep of bedrijf.</li>
                 <li><strong className="text-primary">Zakelijke gebruiker</strong>: een Gebruiker die wel handelt in de uitoefening van een beroep of bedrijf.</li>
@@ -176,7 +176,7 @@ export default function AlgemeneVoorwaardenPage() {
 
         <div className="card p-6 bg-surface text-center space-y-1">
           <p className="text-sm font-semibold text-primary">Boon Vakantieverhuur — HostBoni</p>
-          <p className="text-xs text-text-secondary">Amstelveenseweg 14 te Amsterdam · KvK 73846384 · btw NL004777254B37</p>
+          <p className="text-xs text-text-secondary">Hunzestraat 111-2, 1079 VX Amsterdam · KvK 73846384 · btw NL004777254B37</p>
           <p className="text-xs text-text-secondary">info@boonvakantieverhuur.nl</p>
         </div>
 
