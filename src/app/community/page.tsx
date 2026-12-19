@@ -12,6 +12,9 @@ import { KANALEN, TOOLS_CONFIG } from "@/lib/tools-config";
 type Fase = "laden" | "tools" | "geen_lid" | "uitgezet" | "fout";
 type HpInvoer = "url" | "handmatig";
 
+const fotoStartUrl = (token: string, email: string) =>
+  `/photo-optimizer/starten?community_token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+
 export default function CommunityPage() {
   const tl = useTranslations("ledenTools");
   const tr = useTranslations("reviewAntwoord");
@@ -45,12 +48,18 @@ export default function CommunityPage() {
   // Vanuit "Mijn woning" op het dashboard: woning en tool zitten in de link
   const [woningId, setWoningId] = useState<string | null>(null);
   const [fairUse, setFairUse] = useState<{ tekst: string; verder: string } | null>(null);
+  // Vanuit de tegels "Alle diensten" op het dashboard: ?tool=lo|foto start meteen, ?tool=hp toont alleen het HP-formulier
+  const [direct, setDirect] = useState<"lo" | "foto" | null>(null);
+  const [alleenHp, setAlleenHp] = useState(false);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (q.get("woning")) setWoningId(q.get("woning"));
-    if (q.get("tool") === "hp") {
+    const tool = q.get("tool");
+    if (tool === "lo" || tool === "foto") setDirect(tool);
+    if (tool === "hp") {
       setToonHpForm(true);
+      setAlleenHp(true);
       if (q.get("naam")) setListingNaam(q.get("naam")!);
       const k = q.get("kanaal");
       const u = q.get("url") || "";
@@ -61,7 +70,7 @@ export default function CommunityPage() {
       try {
         const res = await fetch("/api/community/verifieer", { cache: "no-store" });
         if (res.status === 401) {
-          window.location.href = "/login?next=/community";
+          window.location.href = `/login?next=${encodeURIComponent("/community" + window.location.search)}`;
           return;
         }
         const data = await res.json();
@@ -71,6 +80,11 @@ export default function CommunityPage() {
           setToken(data.token);
           setTag(data.tag || "");
           setFase("tools");
+          if (tool === "lo") startLO(true);
+          if (tool === "foto") {
+            navigator.sendBeacon?.("/api/gebruik", new Blob([JSON.stringify({ tool: "foto-optimizer", woning_id: q.get("woning") })], { type: "application/json" }));
+            window.location.replace(fotoStartUrl(data.token, data.email || ""));
+          }
         } else {
           setFase(data.status === "uitgezet" || data.status === "verlopen" ? "uitgezet" : "geen_lid");
         }
@@ -79,9 +93,12 @@ export default function CommunityPage() {
       }
     };
     controleer();
+    // Eén keer bij het laden; startLO hoeft niet opnieuw te draaien als die functie verandert.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const startLO = async () => {
+  // vervang=true: vanuit een dashboardtegel. Dan komt "terug" uit bij het dashboard en start er niet opnieuw een sessie.
+  const startLO = async (vervang = false) => {
     setLaden(true);
     try {
       const res = await fetch("/api/community/start-lo", {
@@ -92,11 +109,13 @@ export default function CommunityPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       const verder = `/analyseer/${data.sessieId}`;
-      if (data.fairUse) { setFairUse({ tekst: data.fairUse, verder }); setLaden(false); return; }
-      window.location.href = verder;
+      if (data.fairUse) { setFairUse({ tekst: data.fairUse, verder }); setLaden(false); setDirect(null); return; }
+      if (vervang) window.location.replace(verder);
+      else window.location.href = verder;
     } catch {
       setFout("Kon Listing Optimizer niet starten. Probeer opnieuw.");
       setLaden(false);
+      setDirect(null);
     }
   };
 
@@ -138,10 +157,15 @@ export default function CommunityPage() {
     }
   };
 
-  if (fase === "laden") {
+  if (fase === "laden" || (fase === "tools" && direct)) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-3">
         <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+        {direct && (
+          <p className="text-text-secondary text-sm">
+            {direct === "lo" ? "Listing Optimizer starten..." : "Photo Optimizer openen..."}
+          </p>
+        )}
       </div>
     );
   }
@@ -205,19 +229,21 @@ export default function CommunityPage() {
 
         <div className="grid gap-4">
           {/* Listing Optimizer */}
+          {!alleenHp && (
           <div className="card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-xl text-primary">Listing Optimizer</h2>
               <p className="text-text-secondary text-sm mt-1">AI-analyse van je advertentie met verbeterpunten en een score. Werkt voor elk kanaal: je vult zelf in, plakt tekst of uploadt screenshots.</p>
             </div>
             <button
-              onClick={startLO}
+              onClick={() => startLO()}
               disabled={laden}
               className={`btn-primary shrink-0 ${laden ? "opacity-40 cursor-not-allowed" : ""}`}
             >
               {laden ? "Starten..." : "Starten →"}
             </button>
           </div>
+          )}
 
           {/* Host Performance Audit */}
           <div className="card p-6 space-y-4">
@@ -320,13 +346,14 @@ export default function CommunityPage() {
           </div>
 
           {/* Foto Optimizer */}
+          {!alleenHp && (
           <div className="card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-xl text-primary">Photo Optimizer</h2>
               <p className="text-text-secondary text-sm mt-1">AI verbetert licht, scherpte en kleur van je advertentiefoto&apos;s, zonder iets toe te voegen wat er niet is.</p>
             </div>
             <a
-              href={`/photo-optimizer/starten?community_token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`}
+              href={fotoStartUrl(token, email)}
               onClick={() => {
                 // Gebruik vastleggen (meten + fair use); blokkeert het starten niet
                 navigator.sendBeacon?.("/api/gebruik", new Blob([JSON.stringify({ tool: "foto-optimizer", woning_id: woningId })], { type: "application/json" }));
@@ -336,10 +363,17 @@ export default function CommunityPage() {
               Starten →
             </a>
           </div>
+          )}
         </div>
 
+        {alleenHp && (
+          <p className="mt-6 text-center">
+            <a href="/community" className="text-sm text-accent hover:underline">Alle ledentools bekijken →</a>
+          </p>
+        )}
+
         {/* Stap 3: nieuwe ledentools, elk achter een eigen vlag */}
-        {nieuweTools.length > 0 && (
+        {!alleenHp && nieuweTools.length > 0 && (
           <div className="mt-8 space-y-4">
             <h2 className="font-display text-2xl text-primary">{tl("kopNieuw")}</h2>
             <div className="grid gap-4">
