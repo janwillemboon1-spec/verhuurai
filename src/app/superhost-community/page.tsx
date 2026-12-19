@@ -42,15 +42,15 @@ const CIJFERS = [
   { getal: "50.000+", label: "nachten verhuurd" },
 ];
 
-// Markten van de woningen in beheer: de 39 actieve listings in PriceLabs (gelezen 19-12-2026). Alleen regio's, geen adressen.
+// Landen van de woningen in beheer: de 39 actieve listings in PriceLabs (gelezen 19-12-2026). Alleen landen (Jan Willem 19-12-2026).
 const MARKTEN = [
-  { vlag: "🇳🇱", land: "Nederland", regio: "Amsterdam en omgeving, Friesland, Brabant" },
-  { vlag: "🇪🇸", land: "Spanje", regio: "Gran Canaria" },
-  { vlag: "🇫🇷", land: "Frankrijk", regio: "" },
-  { vlag: "🇮🇹", land: "Italië", regio: "Lago Maggiore" },
-  { vlag: "🇦🇹", land: "Oostenrijk", regio: "Tirol" },
-  { vlag: "🇨🇼", land: "Curaçao", regio: "" },
-  { vlag: "🇮🇩", land: "Indonesië", regio: "Bali" },
+  { vlag: "🇳🇱", land: "Nederland" },
+  { vlag: "🇪🇸", land: "Spanje" },
+  { vlag: "🇫🇷", land: "Frankrijk" },
+  { vlag: "🇮🇹", land: "Italië" },
+  { vlag: "🇦🇹", land: "Oostenrijk" },
+  { vlag: "🇨🇼", land: "Curaçao" },
+  { vlag: "🇮🇩", land: "Indonesië" },
 ];
 
 const QUOTES = [
@@ -125,13 +125,12 @@ export default async function SuperhostCommunityPage() {
             ))}
           </div>
           <div className="mt-10 pt-8 border-t border-white/15 text-center">
-            <p className="font-display text-xl sm:text-2xl font-bold">Mijn klanten verhuren in {MARKTEN.length} landen</p>
+            <p className="font-display text-xl sm:text-2xl font-bold">Waar mijn klanten verhuren</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               {MARKTEN.map((m) => (
                 <span key={m.land} className="inline-flex items-center gap-2 bg-white/10 rounded-full px-3 py-1.5 text-sm">
                   <span aria-hidden="true">{m.vlag}</span>
                   <span className="font-semibold">{m.land}</span>
-                  {m.regio && <span className="text-white/65">· {m.regio}</span>}
                 </span>
               ))}
             </div>
