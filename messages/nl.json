@@ -180,6 +180,8 @@
     "titel": "Gastgids",
     "kaartTekst": "Maak in een paar minuten een nette gastgids met QR-code: wifi, inchecken, huisregels en tips. Ook in het Engels en Duits.",
     "intro": "Vul in wat je gasten moeten weten. Boni maakt er een nette gids van, in de talen die jij kiest. Je krijgt een link en een QR-code om in je woning te leggen.",
+    "beta": "Bèta",
+    "betaTekst": "Dit is een bètaversie van de gastgids. Er komen binnenkort uitbreidingen bij.",
     "nogGeen": "Je hebt nog geen gastgids.",
     "nieuweGids": "+ Nieuwe gastgids",
     "bijgewerkt": "Bijgewerkt op {datum}",

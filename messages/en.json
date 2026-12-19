@@ -180,6 +180,8 @@
     "titel": "Guest guide",
     "kaartTekst": "Create a tidy guest guide with QR code in minutes: wifi, check-in, house rules and tips. Also in English and German.",
     "intro": "Fill in what your guests need to know. Boni turns it into a tidy guide in the languages you choose. You get a link and a QR code to place in your home.",
+    "beta": "Beta",
+    "betaTekst": "This is a beta version of the guest guide. More features are coming soon.",
     "nogGeen": "You do not have a guest guide yet.",
     "nieuweGids": "+ New guest guide",
     "bijgewerkt": "Updated on {datum}",

@@ -151,8 +151,12 @@ export function GastgidsTool() {
         <Link href="/dashboard#diensten" className="text-sm text-accent hover:underline">{tl("terug")}</Link>
         <div className="space-y-2">
           <span className="inline-block text-xs font-semibold bg-accent/10 text-accent px-3 py-1 rounded-full">{tl("nieuwVoorLeden")}</span>
-          <h1 className="font-display text-3xl text-primary">{t("titel")}</h1>
+          <h1 className="font-display text-3xl text-primary flex items-center gap-3">
+            {t("titel")}
+            <span className="text-xs font-body font-semibold uppercase tracking-wide bg-warning/15 text-warning border border-warning/30 px-2 py-0.5 rounded-full">{t("beta")}</span>
+          </h1>
           <p className="text-text-secondary">{t("intro")}</p>
+          <p className="text-sm text-primary bg-warning/10 border border-warning/20 rounded-xl px-4 py-3">{t("betaTekst")}</p>
         </div>
 
         {fout && <p className="text-danger text-sm" role="alert">{fout}</p>}
