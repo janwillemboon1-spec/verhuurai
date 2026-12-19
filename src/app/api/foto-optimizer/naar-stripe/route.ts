@@ -4,10 +4,11 @@ import { berekenPrijsInCenten } from "@/lib/foto-optimizer/pricing";
 import { stripe } from "@/lib/stripe";
 import { verifieerCommunityToken } from "@/lib/community-tokens";
 import { alleenLedenBlokkade } from "@/lib/verkoop-server";
+import { eigenWoning, registreerMeting } from "@/lib/woningen";
 
 export async function POST(request: Request) {
   try {
-    const { sessieId, community_token } = await request.json();
+    const { sessieId, community_token, woning_id } = await request.json();
     if (!sessieId) {
       return NextResponse.json({ error: "sessieId verplicht" }, { status: 400 });
     }
@@ -31,6 +32,14 @@ export async function POST(request: Request) {
         .from("foto_sessies")
         .update({ status: "betaald" })
         .eq("id", sessieId);
+      // Gestart vanuit "Mijn woningen": de foto's als stap bij die woning vastleggen (alleen bij een eigen woning).
+      if (woning_id) {
+        const { data: toegang } = await admin.from("community_toegang").select("user_id").eq("token", community_token).maybeSingle();
+        const woning = toegang?.user_id ? await eigenWoning(toegang.user_id, woning_id) : null;
+        if (woning) {
+          await registreerMeting({ woningId: woning.id, userId: woning.user_id, type: "fotos", rapportTabel: "foto_sessies", rapportId: sessieId });
+        }
+      }
       return NextResponse.json({
         stripeUrl: `${baseUrl}/photo-optimizer/succes?sessie_id=${sessieId}`,
       });

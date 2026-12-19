@@ -32,6 +32,7 @@ function FotoOptimizerInhoud() {
   const searchParams = useSearchParams();
   const communityToken = searchParams.get("community_token") || "";
   const communityEmail = searchParams.get("email") || "";
+  const woningId = searchParams.get("woning") || undefined;
 
   const [naam, setNaam] = useState("");
   const [email, setEmail] = useState(communityEmail);
@@ -132,7 +133,7 @@ function FotoOptimizerInhoud() {
       const stripeRes = await fetch("/api/foto-optimizer/naar-stripe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessieId, community_token: communityToken || undefined }),
+        body: JSON.stringify({ sessieId, community_token: communityToken || undefined, woning_id: woningId }),
       });
       if (!stripeRes.ok) {
         const body = await stripeRes.json().catch(() => ({}));

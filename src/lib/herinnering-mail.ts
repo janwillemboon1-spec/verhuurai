@@ -1,14 +1,14 @@
 // Inhoud van de maandelijkse "opnieuw meten"-mail. Puur, zodat hij los te bekijken is.
 import { MEET_TYPES, standPerType, type Meting } from "./woning-scores";
 
-const LABEL = { advertentie: "Advertentie", reviews: "Reviews", prijzen: "Prijzen" } as const;
+const LABEL = { advertentie: "Advertentie", fotos: "Foto's", reviews: "Reviews", prijzen: "Prijzen" } as const;
 
 export function bouwHerinneringMail(woningNaam: string, metingen: Meting[], dashboardUrl: string): { onderwerp: string; html: string } {
   const stand = standPerType(metingen);
   const regels = MEET_TYPES.map((t) => {
     const s = stand[t];
     if (!s.laatste) return `<li>${LABEL[t]}: nog niet gemeten</li>`;
-    if (s.laatste.score == null) return `<li>${LABEL[t]}: plan gemaakt op ${new Date(s.laatste.gemeten_op).toLocaleDateString("nl-NL")}</li>`;
+    if (s.laatste.score == null) return `<li>${LABEL[t]}: ${t === "fotos" ? "verbeterd" : "plan gemaakt"} op ${new Date(s.laatste.gemeten_op).toLocaleDateString("nl-NL")}</li>`;
     const verschil = s.trend == null ? "" : s.trend === 0 ? " (gelijk aan de vorige keer)" : ` (${s.trend > 0 ? "+" : ""}${s.trend} t.o.v. de vorige keer)`;
     return `<li>${LABEL[t]}: ${s.laatste.score}/100${verschil}</li>`;
   }).join("");

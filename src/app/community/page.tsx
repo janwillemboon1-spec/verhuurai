@@ -12,8 +12,9 @@ import { KANALEN, TOOLS_CONFIG } from "@/lib/tools-config";
 type Fase = "laden" | "tools" | "geen_lid" | "uitgezet" | "fout";
 type HpInvoer = "url" | "handmatig";
 
-const fotoStartUrl = (token: string, email: string) =>
-  `/photo-optimizer/starten?community_token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+// woning: vanuit "Mijn woningen" op het dashboard, zodat de foto's als stap bij die woning komen te staan.
+const fotoStartUrl = (token: string, email: string, woning?: string | null) =>
+  `/photo-optimizer/starten?community_token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}${woning ? `&woning=${encodeURIComponent(woning)}` : ""}`;
 
 export default function CommunityPage() {
   const tl = useTranslations("ledenTools");
@@ -83,7 +84,7 @@ export default function CommunityPage() {
           if (tool === "lo") startLO(true);
           if (tool === "foto") {
             navigator.sendBeacon?.("/api/gebruik", new Blob([JSON.stringify({ tool: "foto-optimizer", woning_id: q.get("woning") })], { type: "application/json" }));
-            window.location.replace(fotoStartUrl(data.token, data.email || ""));
+            window.location.replace(fotoStartUrl(data.token, data.email || "", q.get("woning")));
           }
         } else {
           setFase(data.status === "uitgezet" || data.status === "verlopen" ? "uitgezet" : "geen_lid");
@@ -353,7 +354,7 @@ export default function CommunityPage() {
               <p className="text-text-secondary text-sm mt-1">AI verbetert licht, scherpte en kleur van je advertentiefoto&apos;s, zonder iets toe te voegen wat er niet is.</p>
             </div>
             <a
-              href={fotoStartUrl(token, email)}
+              href={fotoStartUrl(token, email, woningId)}
               onClick={() => {
                 // Gebruik vastleggen (meten + fair use); blokkeert het starten niet
                 navigator.sendBeacon?.("/api/gebruik", new Blob([JSON.stringify({ tool: "foto-optimizer", woning_id: woningId })], { type: "application/json" }));

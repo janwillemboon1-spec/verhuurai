@@ -1,7 +1,9 @@
 // Pure hulpfuncties voor "Mijn woning": trend, volgende stap, fair use. Geen database hier.
 
-export type MeetType = "advertentie" | "reviews" | "prijzen";
-export const MEET_TYPES: MeetType[] = ["advertentie", "reviews", "prijzen"];
+// "prijzen" wordt nog vastgelegd door de prijscalculator, maar staat niet meer als stap op de woningkaart.
+export type MeetType = "advertentie" | "fotos" | "reviews" | "prijzen";
+/** De drie stappen per woning, in deze volgorde: Listing Optimizer, Photo Optimizer, Host Performance Audit. */
+export const MEET_TYPES: MeetType[] = ["advertentie", "fotos", "reviews"];
 
 export interface Meting {
   id: string;
@@ -53,7 +55,7 @@ export function volgendeStap(stand: Record<MeetType, ScoreStand>, nu = new Date(
   return { type: oudste, reden: `${dagen} dagen geleden gemeten` };
 }
 
-/** Score uit een rapport halen. Advertentie: totaalscore 0-100. Reviews: % positief. Prijzen: geen score. */
+/** Score uit een rapport halen. Advertentie: totaalscore 0-100. Reviews: % positief. Foto's en prijzen: geen score. */
 export function scoreUitRapport(type: MeetType, rapportJson: any): number | null {
   const getal = (x: unknown) => (typeof x === "number" && isFinite(x) ? Math.max(0, Math.min(100, Math.round(x))) : null);
   if (type === "advertentie") return getal(rapportJson?.totaalscore);

@@ -13,10 +13,11 @@ export interface DashboardWoning {
   url: string | null;
 }
 
-const TYPE_INFO: Record<MeetType, { label: string; tool: string; uitleg: string }> = {
-  advertentie: { label: "Advertentie", tool: "Listing Optimizer", uitleg: "Hoe sterk je titel, tekst en opbouw zijn" },
-  reviews: { label: "Reviews", tool: "Host Performance Audit", uitleg: "Aandeel positieve reviews" },
-  prijzen: { label: "Prijzen", tool: "Prijscalculator", uitleg: "Je prijsplan per seizoen" },
+const TYPE_INFO: Record<MeetType, { tool: string; uitleg: string; actie: string }> = {
+  advertentie: { tool: "Listing Optimizer", uitleg: "Hoe sterk je titel, tekst en opbouw zijn", actie: "Nu meten" },
+  fotos: { tool: "Photo Optimizer", uitleg: "Lichtere, scherpere advertentiefoto's", actie: "Nu verbeteren" },
+  reviews: { tool: "Host Performance Audit", uitleg: "Wat gasten over je verblijf zeggen", actie: "Nu meten" },
+  prijzen: { tool: "Prijscalculator", uitleg: "Je prijsplan per seizoen", actie: "Nu berekenen" },
 };
 
 const datum = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
@@ -26,6 +27,7 @@ function rapportLink(m: Meting): string | null {
   if (m.rapport_tabel === "listing_rapporten") return `/dashboard/listing-rapporten/${m.rapport_id}`;
   if (m.rapport_tabel === "rapporten") return `/dashboard/rapporten/${m.rapport_id}`;
   if (m.rapport_tabel === "prijscalculator_rapporten") return `/prijscalculator/resultaat/${m.rapport_id}`;
+  if (m.rapport_tabel === "foto_sessies") return `/photo-optimizer/resultaat/${m.rapport_id}`;
   return null;
 }
 
@@ -90,6 +92,10 @@ export function LedenDashboard({
     setFout(null);
     if (type === "prijzen") {
       window.location.href = `/prijscalculator?woning=${woning.id}`;
+      return;
+    }
+    if (type === "fotos") {
+      window.location.href = `/community?${new URLSearchParams({ tool: "foto", woning: woning.id })}`;
       return;
     }
     if (type === "reviews") {
@@ -207,7 +213,7 @@ export function LedenDashboard({
         {toonFormulier && (
           <div className="card p-5 space-y-3">
             <p className="text-sm text-text-secondary">
-              Voeg je woning toe. Daarna meet je per woning je advertentie, reviews en prijzen, en zie je hoe ze veranderen.
+              Voeg je woning toe. Daarna doorloop je per woning drie stappen: advertentie, foto&apos;s en reviews.
             </p>
             <input className="input" placeholder="Naam van de woning" value={nieuw.naam} onChange={(e) => setNieuw({ ...nieuw, naam: e.target.value })} />
             <select className="input" value={nieuw.kanaal} onChange={(e) => setNieuw({ ...nieuw, kanaal: e.target.value })}>
@@ -242,38 +248,66 @@ export function LedenDashboard({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {MEET_TYPES.map((type) => {
+                {MEET_TYPES.map((type, i) => {
                   const s = stand[type];
+                  const klaar = !!s.laatste;
                   const link = s.laatste ? rapportLink(s.laatste) : null;
+                  const start = bezig === `${w.id}-${type}`;
                   return (
-                    <div key={type} className="rounded-xl border border-border p-3 space-y-1">
-                      <p className="text-xs font-semibold text-text-secondary uppercase">{TYPE_INFO[type].label}</p>
+                    <div
+                      key={type}
+                      className={`rounded-xl border p-3 flex flex-col gap-1 ${klaar ? "bg-success/10 border-success/40" : "border-border"}`}
+                    >
+                      <p className={`text-xs font-semibold uppercase flex items-center gap-1.5 ${klaar ? "text-success" : "text-text-secondary"}`}>
+                        <span
+                          className={`h-5 w-5 rounded-full flex items-center justify-center text-[11px] shrink-0 ${klaar ? "bg-success text-white" : "border border-border"}`}
+                          aria-hidden="true"
+                        >
+                          {klaar ? "✓" : i + 1}
+                        </span>
+                        {TYPE_INFO[type].tool}
+                      </p>
                       {s.laatste ? (
-                        <>
-                          <p className="text-2xl font-bold text-primary">
-                            {s.laatste.score != null ? s.laatste.score : "✓"}
-                            {s.laatste.score != null && <span className="text-sm font-normal text-text-secondary">/100</span>}
-                            {s.trend != null && s.trend !== 0 && (
-                              <span className={`ml-2 text-sm font-semibold ${s.trend > 0 ? "text-success" : "text-danger"}`}>
-                                {s.trend > 0 ? "▲" : "▼"} {Math.abs(s.trend)}
-                              </span>
-                            )}
-                          </p>
-                          <p className="text-xs text-text-secondary">
-                            {s.laatste.score == null ? "Plan gemaakt op " : "Gemeten op "}{datum(s.laatste.gemeten_op)}
-                            {link && <> · <a href={link} className="text-accent hover:underline">rapport</a></>}
-                          </p>
-                        </>
+                        <p className="text-sm text-primary">
+                          {s.laatste.score != null && (
+                            <>
+                              <span className="text-2xl font-bold">{s.laatste.score}</span>
+                              <span className="text-text-secondary">/100</span>
+                              {s.trend != null && s.trend !== 0 && (
+                                <span className={`ml-2 font-semibold ${s.trend > 0 ? "text-success" : "text-danger"}`}>
+                                  {s.trend > 0 ? "▲" : "▼"} {Math.abs(s.trend)}
+                                </span>
+                              )}
+                              <br />
+                            </>
+                          )}
+                          <span className="text-xs text-text-secondary">Gedaan op {datum(s.laatste.gemeten_op)}</span>
+                        </p>
                       ) : (
-                        <p className="text-sm text-text-secondary py-1">{TYPE_INFO[type].uitleg}. Nog niet gemeten.</p>
+                        <p className="text-sm text-text-secondary py-1">{TYPE_INFO[type].uitleg}.</p>
                       )}
-                      <button
-                        onClick={() => meet(w, type)}
-                        disabled={bezig === `${w.id}-${type}`}
-                        className="text-xs font-semibold text-accent hover:underline disabled:opacity-40"
-                      >
-                        {bezig === `${w.id}-${type}` ? "Starten..." : s.laatste ? "Opnieuw meten →" : "Nu meten →"}
-                      </button>
+                      <div className="mt-auto pt-1 flex items-center justify-between gap-2">
+                        {klaar && link ? (
+                          <a href={link} className="text-xs font-semibold text-success hover:underline">Bekijk resultaat →</a>
+                        ) : (
+                          <button
+                            onClick={() => meet(w, type)}
+                            disabled={start}
+                            className="text-xs font-semibold text-accent hover:underline disabled:opacity-40"
+                          >
+                            {start ? "Starten..." : klaar ? "Opnieuw →" : `${TYPE_INFO[type].actie} →`}
+                          </button>
+                        )}
+                        {klaar && link && (
+                          <button
+                            onClick={() => meet(w, type)}
+                            disabled={start}
+                            className="text-xs text-text-secondary hover:underline disabled:opacity-40"
+                          >
+                            {start ? "Starten..." : "Opnieuw"}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
