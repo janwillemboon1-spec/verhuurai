@@ -105,7 +105,7 @@ export function Navbar() {
           </div>
 
           {ingelogd ? (
-            <Link href="/dashboard" className="btn-secondary text-sm py-2 px-4">
+            <Link href="/dashboard" className="btn-primary text-sm py-2 px-4">
               {t("mijnDashboard")}
             </Link>
           ) : (
@@ -113,9 +113,11 @@ export function Navbar() {
               {t("inloggen")}
             </Link>
           )}
-          <Link href="/community" className="btn-primary text-sm py-2 px-4">
-            {t("community")}
-          </Link>
+          {!ingelogd && (
+            <Link href="/dashboard" className="btn-primary text-sm py-2 px-4">
+              {t("community")}
+            </Link>
+          )}
         </div>
 
         {/* Mobile menu knop */}
@@ -190,7 +192,7 @@ export function Navbar() {
           </div>
 
           {ingelogd ? (
-            <Link href="/dashboard" onClick={() => setOpen(false)} className="btn-secondary text-center">
+            <Link href="/dashboard" onClick={() => setOpen(false)} className="btn-primary text-center">
               {t("mijnDashboard")}
             </Link>
           ) : (
@@ -198,9 +200,11 @@ export function Navbar() {
               {t("inloggen")}
             </Link>
           )}
-          <Link href="/community" onClick={() => setOpen(false)} className="btn-primary text-center">
-            {t("community")}
-          </Link>
+          {!ingelogd && (
+            <Link href="/dashboard" onClick={() => setOpen(false)} className="btn-primary text-center">
+              {t("community")}
+            </Link>
+          )}
         </div>
       )}
     </nav>

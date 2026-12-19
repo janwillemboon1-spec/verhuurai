@@ -188,7 +188,7 @@ export default function DashboardClient({
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-xl text-primary">Listing Optimizer rapporten</h2>
-              <Link href={losseAankopenAan() ? "/starten" : "/community"} className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap flex-shrink-0">
+              <Link href={losseAankopenAan() ? "/starten" : "/community?tool=lo"} className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap flex-shrink-0">
                 + Nieuw rapport
               </Link>
             </div>

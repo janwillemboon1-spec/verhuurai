@@ -148,7 +148,7 @@ export function GastgidsTool() {
   return (
     <div className="min-h-screen bg-background py-10 px-4">
       <div className="max-w-2xl mx-auto space-y-6">
-        <Link href="/community" className="text-sm text-accent hover:underline">{tl("terug")}</Link>
+        <Link href="/dashboard#diensten" className="text-sm text-accent hover:underline">{tl("terug")}</Link>
         <div className="space-y-2">
           <span className="inline-block text-xs font-semibold bg-accent/10 text-accent px-3 py-1 rounded-full">{tl("nieuwVoorLeden")}</span>
           <h1 className="font-display text-3xl text-primary">{t("titel")}</h1>

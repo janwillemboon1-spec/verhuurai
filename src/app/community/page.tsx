@@ -368,7 +368,7 @@ export default function CommunityPage() {
 
         {alleenHp && (
           <p className="mt-6 text-center">
-            <a href="/community" className="text-sm text-accent hover:underline">Alle ledentools bekijken →</a>
+            <a href="/dashboard#diensten" className="text-sm text-accent hover:underline">Alle ledentools bekijken →</a>
           </p>
         )}
 

@@ -32,7 +32,7 @@ export default function HomePage() {
               </p>
               <div className="flex justify-center md:justify-start">
                 <Link
-                  href="/community"
+                  href="/dashboard"
                   className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-accent transition-colors"
                 >
                   <span className="w-5 h-5 rounded-full bg-accent/10 flex items-center justify-center text-accent text-xs">🏘️</span>

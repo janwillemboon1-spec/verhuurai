@@ -36,7 +36,7 @@ export function AlleenLeden({ tool, compact = false }: { tool?: string; compact?
         ) : (
           <Link href="/" className="btn-primary">Meer over de Superhost Community →</Link>
         )}
-        <Link href="/login?next=/community" className="text-sm text-accent hover:underline">
+        <Link href="/login?next=/dashboard" className="text-sm text-accent hover:underline">
           Ben je al lid? Log in
         </Link>
       </div>

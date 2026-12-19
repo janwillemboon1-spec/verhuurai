@@ -15,6 +15,13 @@ const nextConfig = {
         destination: "/host-performance/:path*",
         permanent: true,
       },
+      // Het dashboard is het ledenoverzicht. /community blijft alleen bestaan om een tool te starten (?tool=lo|hp|foto).
+      {
+        source: "/community",
+        missing: [{ type: "query", key: "tool" }],
+        destination: "/dashboard",
+        permanent: false,
+      },
     ];
   },
 };
