@@ -204,26 +204,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="section bg-primary">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <BoniAvatar size={100} animate={true} className="mx-auto mb-6" />
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mb-4">
-            Waar wil je mee starten?
-          </h2>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center flex-wrap">
-            <Link href="/listing-optimizer" className="btn-secondary text-center">
-              📋 Listing Optimizer
-            </Link>
-            <Link href="/host-performance" className="btn-primary text-center">
-              ⭐ Host Performance Audit
-            </Link>
-            <Link href="/prijscalculator" className="btn-secondary text-center">
-              💰 Prijscalculator
-            </Link>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
