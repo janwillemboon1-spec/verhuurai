@@ -48,6 +48,9 @@ function FotoOptimizerInhoud() {
   const geldigeFotos = fotos.filter(f => !f.fout);
   const ongeldige = fotos.filter(f => f.fout);
   const prijs = geldigeFotos.length > 0 ? berekenPrijs(geldigeFotos.length) : null;
+  // Leden (via de community-link) betalen niets: de normale prijs wordt doorgestreept.
+  const gratis = !!communityToken;
+  const euro = (n: number) => `€${n.toFixed(2).replace(".", ",")}`;
   const teVeel = geldigeFotos.length > FOTO_MAX;
   const formulierGeldig =
     naam.trim().length >= 2 &&
@@ -324,14 +327,19 @@ function FotoOptimizerInhoud() {
                 <span className="font-semibold text-primary text-sm">
                   Totaal — {geldigeFotos.length} foto{geldigeFotos.length !== 1 ? "'s" : ""}
                 </span>
-                <span className="text-2xl font-bold text-primary">
-                  €{prijs.totaal.toFixed(2).replace(".", ",")}
-                </span>
+                {gratis ? (
+                  <span className="flex items-baseline gap-2">
+                    <s className="text-base text-text-secondary">{euro(prijs.totaal)}</s>
+                    <span className="text-2xl font-bold text-success">Gratis</span>
+                  </span>
+                ) : (
+                  <span className="text-2xl font-bold text-primary">{euro(prijs.totaal)}</span>
+                )}
               </div>
               <p className="text-xs text-text-secondary">
-                Gem. €{prijs.gemiddeldPerFoto.toFixed(2).replace(".", ",")} per foto
+                {gratis ? "Inbegrepen in je lidmaatschap van de Superhost Community" : `Gem. ${euro(prijs.gemiddeldPerFoto)} per foto`}
               </p>
-              {prijs.schijfDetails.length > 1 && (
+              {!gratis && prijs.schijfDetails.length > 1 && (
                 <div className="border-t border-border/50 pt-2 space-y-0.5">
                   {prijs.schijfDetails.map(s => (
                     <div key={s.label} className="flex justify-between text-xs text-text-secondary">
@@ -351,7 +359,7 @@ function FotoOptimizerInhoud() {
                 <span className="font-semibold text-primary">
                   {voortgang < 100
                     ? `📤 Foto's uploaden...`
-                    : "✓ Upload klaar — doorsturen naar betaling..."}
+                    : gratis ? "✓ Upload klaar — even geduld..." : "✓ Upload klaar — doorsturen naar betaling..."}
                 </span>
                 <span className="text-text-secondary">{voortgang}%</span>
               </div>
@@ -390,8 +398,12 @@ function FotoOptimizerInhoud() {
                 </svg>
                 Bezig...
               </>
+            ) : prijs && gratis ? (
+              <>
+                <s className="opacity-70 font-normal">{euro(prijs.totaal)}</s> Gratis starten →
+              </>
             ) : prijs ? (
-              `Betaal €${prijs.totaal.toFixed(2).replace(".", ",")} en start →`
+              `Betaal ${euro(prijs.totaal)} en start →`
             ) : (
               "Voeg foto's toe om te starten"
             )}
