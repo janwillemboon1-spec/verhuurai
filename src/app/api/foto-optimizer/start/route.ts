@@ -4,6 +4,7 @@ import { getOrCreateUser } from "@/lib/supabase/get-or-create-user";
 import { berekenPrijs } from "@/lib/foto-optimizer/pricing";
 import { verifieerCommunityToken } from "@/lib/community-tokens";
 import { AIRBNB_FOTO_MAX, grootFormaat, isFotoUrl } from "@/lib/foto-optimizer/airbnb-fotos";
+import { fotosDezeMaand, lidUitToken, limietMelding, tegoed } from "@/lib/foto-optimizer/maandlimiet";
 
 export const maxDuration = 120;
 
@@ -45,6 +46,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Maximaal 50 foto's toegestaan" }, { status: 400 });
     }
 
+    // Leden: maandgrens. Controle vóór het ophalen/uploaden, zodat er niets voor niets gebeurt.
+    const lid = community_token ? await lidUitToken(community_token) : null;
+    if (lid) {
+      const { over } = tegoed(await fotosDezeMaand(lid.userId));
+      if (aantal > over) {
+        return NextResponse.json({ error: limietMelding(over), limiet: true, over }, { status: 403 });
+      }
+    }
+
     // Airbnb: eerst alle foto's ophalen (5 tegelijk), zodat er geen halve sessie ontstaat als Airbnb weigert.
     let gedownload: { buffer: Buffer; type: string }[] = [];
     if (viaAirbnb) {
@@ -60,7 +70,8 @@ export async function POST(request: Request) {
     const admin = createAdminClient();
     const prijsBerekening = berekenPrijs(aantal);
 
-    const { userId } = await getOrCreateUser(email.trim());
+    // Bij leden hangt de sessie aan het account achter het token, zodat de maandgrens niet te omzeilen is met een ander e-mailadres.
+    const userId = lid ? lid.userId : (await getOrCreateUser(email.trim())).userId;
 
     // Sessie aanmaken in DB
     const { data: sessie, error: sessieError } = await admin

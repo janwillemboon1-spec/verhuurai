@@ -9,6 +9,30 @@ import { berekenPrijs, FOTO_MAX } from "@/lib/foto-optimizer/pricing";
 import { AlleenLeden } from "@/components/AlleenLeden";
 import { losseAankopenAan } from "@/lib/verkoop";
 import { useIngelogdEmail } from "@/lib/useIngelogdEmail";
+import { TOOLS_CONFIG } from "@/lib/tools-config";
+
+const FOTOS_PER_MAAND = TOOLS_CONFIG.fotoOptimizer.fotosPerLidPerMaand;
+const CONTACT_EMAIL = TOOLS_CONFIG.fotoOptimizer.contactEmail;
+
+/** Fout van de server bij de maandgrens: tonen zonder "Er ging iets mis". */
+function limietFout(body: { error?: string }): Error {
+  const e = new Error(body.error || "Maandgrens bereikt");
+  e.name = "limiet";
+  return e;
+}
+
+/** Tekst met het contactadres als klikbare mailto-link. */
+function MetMailLink({ tekst }: { tekst: string }) {
+  const [voor, ...rest] = tekst.split(CONTACT_EMAIL);
+  if (!rest.length) return <>{tekst}</>;
+  return (
+    <>
+      {voor}
+      <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Meer foto's bewerken met de Photo Optimizer")}`} className="underline font-semibold">{CONTACT_EMAIL}</a>
+      {rest.join(CONTACT_EMAIL)}
+    </>
+  );
+}
 
 const TOEGESTANE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_MB = 20;
@@ -55,6 +79,20 @@ function FotoOptimizerInhoud() {
   const [fout, setFout] = useState<string | null>(null);
   const [sleepActief, setSleepActief] = useState(false);
   const invoerRef = useRef<HTMLInputElement>(null);
+  // Maandgrens voor leden: hoeveel foto's er deze maand nog bewerkt kunnen worden.
+  const [tegoed, setTegoed] = useState<{ max: number; gebruikt: number; over: number } | null>(null);
+  const haalTegoed = useCallback(async () => {
+    if (!communityToken) return;
+    try {
+      const res = await fetch("/api/foto-optimizer/tegoed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ community_token: communityToken }),
+      });
+      if (res.ok) setTegoed(await res.json());
+    } catch { /* de server controleert de grens hoe dan ook */ }
+  }, [communityToken]);
+  useEffect(() => { haalTegoed(); }, [haalTegoed]);
 
   const geldigeFotos = fotos.filter(f => !f.fout);
   const ongeldige = fotos.filter(f => f.fout);
@@ -66,11 +104,13 @@ function FotoOptimizerInhoud() {
   const gratis = !!communityToken;
   const euro = (n: number) => `€${n.toFixed(2).replace(".", ",")}`;
   const teVeel = viaLink ? gekozen.size > AIRBNB_MAX : geldigeFotos.length > FOTO_MAX;
+  const boveGrens = !!tegoed && aantal > tegoed.over;
   const formulierGeldig =
     naam.trim().length >= 2 &&
     email.includes("@") &&
     aantal >= 1 &&
     !teVeel &&
+    !boveGrens &&
     !uploaden;
 
   const haalOp = async () => {
@@ -150,6 +190,7 @@ function FotoOptimizerInhoud() {
         });
         if (!startRes.ok) {
           const body = await startRes.json().catch(() => ({}));
+          if (body?.limiet) throw limietFout(body);
           throw new Error(`Foto's ophalen bij Airbnb mislukt (${startRes.status}): ${body?.error || "onbekend"}`);
         }
         const { sessieId } = await startRes.json();
@@ -161,6 +202,7 @@ function FotoOptimizerInhoud() {
         });
         if (!stripeRes.ok) {
           const body = await stripeRes.json().catch(() => ({}));
+          if (body?.limiet) throw limietFout(body);
           throw new Error(`Starten mislukt (${stripeRes.status}): ${body?.error || "onbekend"}`);
         }
         const { stripeUrl } = await stripeRes.json();
@@ -178,10 +220,11 @@ function FotoOptimizerInhoud() {
       const startRes = await fetch("/api/foto-optimizer/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ naam: naam.trim(), email: email.trim(), fotos: fotoMeta }),
+        body: JSON.stringify({ naam: naam.trim(), email: email.trim(), fotos: fotoMeta, community_token: communityToken || undefined }),
       });
       if (!startRes.ok) {
         const body = await startRes.json().catch(() => ({}));
+        if (body?.limiet) throw limietFout(body);
         throw new Error(`Stap 1 mislukt (${startRes.status}): ${body?.error || "onbekend"}`);
       }
       const { sessieId, uploadTokens } = await startRes.json();
@@ -215,6 +258,7 @@ function FotoOptimizerInhoud() {
       });
       if (!stripeRes.ok) {
         const body = await stripeRes.json().catch(() => ({}));
+        if (body?.limiet) throw limietFout(body);
         throw new Error(`Stap 3 mislukt (${stripeRes.status}): ${body?.error || "onbekend"}`);
       }
       const { stripeUrl } = await stripeRes.json();
@@ -223,7 +267,12 @@ function FotoOptimizerInhoud() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Onbekende fout";
       console.error("Foto Optimizer fout:", msg);
-      setFout(`Er ging iets mis: ${msg}`);
+      if (err instanceof Error && err.name === "limiet") {
+        setFout(msg);
+        haalTegoed();
+      } else {
+        setFout(`Er ging iets mis: ${msg}`);
+      }
       setUploaden(false);
     }
   };
@@ -502,6 +551,26 @@ function FotoOptimizerInhoud() {
           </div>
           )}
 
+          {/* Maandgrens voor leden */}
+          {tegoed && (boveGrens || tegoed.over === 0 ? (
+            <div className="bg-warning/10 border border-warning/30 rounded-xl p-4 text-sm text-primary" data-test="foto-maandgrens">
+              <p className="font-semibold mb-1">
+                {tegoed.over === 0
+                  ? `Je hebt deze maand al ${FOTOS_PER_MAAND} foto's laten bewerken`
+                  : `Je kunt deze maand nog ${tegoed.over} foto${tegoed.over === 1 ? "" : "'s"} laten bewerken`}
+              </p>
+              <p className="text-text-secondary">
+                {tegoed.over > 0 && `Je hebt er nu ${aantal} gekozen. `}
+                Leden kunnen maximaal {FOTOS_PER_MAAND} foto&apos;s per maand laten bewerken. Wil je meer? Neem contact op met Jan Willem via{" "}
+                <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Meer foto's bewerken met de Photo Optimizer")}`} className="text-accent underline font-semibold">{CONTACT_EMAIL}</a>.
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs text-text-secondary text-center" data-test="foto-maandtegoed">
+              Deze maand nog {tegoed.over} van {FOTOS_PER_MAAND} foto&apos;s
+            </p>
+          ))}
+
           {/* Prijsoverzicht */}
           {prijs && !teVeel && (
             <div className="bg-primary/5 rounded-xl p-4 space-y-2">
@@ -560,7 +629,7 @@ function FotoOptimizerInhoud() {
           {/* Foutmelding */}
           {fout && (
             <div className="bg-danger/10 border border-danger/20 rounded-xl p-4 text-danger text-sm">
-              {fout}
+              <MetMailLink tekst={fout} />
             </div>
           )}
 

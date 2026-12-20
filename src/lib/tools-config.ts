@@ -35,6 +35,13 @@ export const TOOLS_CONFIG = {
     // Losse prijzen van vroeger, alleen voor het prijsanker ("los kostte dit ± €52", met 25 foto's: Jan Willem 18-12-2026).
     prijsanker: { listingOptimizer: 14.99, hostPerformance: 7.99, fotosVoorbeeld: 25 },
   },
+  fotoOptimizer: {
+    // Harde grens: zoveel foto's per lid per kalendermaand (Jan Willem 20-12-2026).
+    // Telt gestarte sessies (betaald, verwerking, klaar); opnieuw bewerken telt niet mee.
+    fotosPerLidPerMaand: 50,
+    // Wie meer wil, neemt contact op met Jan Willem.
+    contactEmail: "info@boonvakantieverhuur.nl",
+  },
   fairUse: {
     // Grens per woning per maand: 10 is goed voor nu (Jan Willem 18-12-2026). Boven de grens: vriendelijke melding, geen blokkade.
     perWoningPerMaand: 10,

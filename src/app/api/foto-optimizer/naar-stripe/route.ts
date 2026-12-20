@@ -5,6 +5,7 @@ import { stripe } from "@/lib/stripe";
 import { verifieerCommunityToken } from "@/lib/community-tokens";
 import { alleenLedenBlokkade } from "@/lib/verkoop-server";
 import { eigenWoning, registreerMeting } from "@/lib/woningen";
+import { fotosDezeMaand, lidUitToken, limietMelding, tegoed } from "@/lib/foto-optimizer/maandlimiet";
 
 export async function POST(request: Request) {
   try {
@@ -28,6 +29,14 @@ export async function POST(request: Request) {
 
     // Community bypass: leden gebruiken gratis
     if (community_token && (await verifieerCommunityToken(community_token))) {
+      // Maandgrens, laatste controle vóór de sessie wordt vrijgegeven.
+      const lid = await lidUitToken(community_token);
+      if (lid) {
+        const { over } = tegoed(await fotosDezeMaand(lid.userId, sessieId));
+        if ((sessie.aantal_fotos || 0) > over) {
+          return NextResponse.json({ error: limietMelding(over), limiet: true, over }, { status: 403 });
+        }
+      }
       await admin
         .from("foto_sessies")
         .update({ status: "betaald" })
