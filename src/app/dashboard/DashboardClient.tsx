@@ -511,24 +511,25 @@ export default function DashboardClient({
         )}
 
         {/* Header */}
-        <div className="flex items-center justify-between gap-3">
+        {/* Mobiel: knoppen onder de naam, zodat niets over elkaar valt. */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3 min-w-0">
             <BoniAvatar size={50} />
             <div className="min-w-0">
               <h1 className="font-display text-2xl text-primary">Mijn dashboard</h1>
               <p className="text-sm text-text-secondary flex flex-wrap items-center gap-x-2 gap-y-1">
-                {email}
+                <span className="break-all">{email}</span>
                 {lid && (
-                  <span className="text-[11px] font-semibold text-success bg-success/10 border border-success/30 rounded-full px-2 py-0.5">
+                  <span className="whitespace-nowrap text-[11px] font-semibold text-success bg-success/10 border border-success/30 rounded-full px-2 py-0.5">
                     {lid.tag || "Lid"} · alle tools gratis
                   </span>
                 )}
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap justify-end gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end sm:shrink-0">
             {email === "info@bnbassistant.com" && (
-              <a href="/cockpit" className="btn-primary text-sm">Cockpit →</a>
+              <a href="/cockpit" className="btn-primary text-sm !py-2 !px-4">Cockpit →</a>
             )}
             <button onClick={uitloggen} className={lid ? "text-sm text-text-secondary hover:text-primary px-2" : "btn-secondary text-sm"}>Uitloggen</button>
           </div>
