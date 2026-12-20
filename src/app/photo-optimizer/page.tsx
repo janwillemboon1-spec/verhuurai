@@ -4,6 +4,9 @@ import { VoorNaSlider } from "@/components/VoorNaSlider";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { prijsTekst } from "@/lib/verkoop";
 import { MembersOnlyLabel } from "@/components/MembersOnlyLabel";
+import { TOOLS_CONFIG } from "@/lib/tools-config";
+
+const PER_MAAND = TOOLS_CONFIG.fotoOptimizer.fotosPerLidPerMaand;
 
 export default async function PhotoOptimizerPage() {
   const admin = createAdminClient();
@@ -59,7 +62,7 @@ export default async function PhotoOptimizerPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { stap: "1", icoon: "📤", titel: "Upload je foto's", tekst: "Sleep je advertentie foto's naar het formulier. Tot 50 foto's tegelijk, max 20 MB per stuk. JPEG, PNG of WEBP." },
+              { stap: "1", icoon: "📤", titel: "Upload je foto's", tekst: prijsTekst("Sleep je advertentie foto's naar het formulier. Tot 50 foto's tegelijk, max 20 MB per stuk. JPEG, PNG of WEBP.", `Plak de link van je Airbnb-advertentie of upload je foto's. Als lid laat je maximaal ${PER_MAAND} foto's per maand bewerken.`) },
               { stap: "2", icoon: "🤖", titel: "Boni bewerkt ze", tekst: "Boni verbetert automatisch de helderheid, scherpte, witbalans en duidelijkheid van elke foto op basis van duizenden Airbnb-voorbeelden." },
               { stap: "3", icoon: "📥", titel: "Download het resultaat", tekst: "Je krijgt alle verbeterde foto's in een zip-bestand. Direct klaar om te uploaden naar je Airbnb advertentie." },
             ].map(({ stap, icoon, titel, tekst }) => (
@@ -120,7 +123,7 @@ export default async function PhotoOptimizerPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-primary mb-3">Transparante prijs</h2>
-            <p className="text-text-secondary text-lg">{prijsTekst("Je betaalt per foto. Hoe meer foto's, hoe lager de prijs per stuk.", "Als lid van de Superhost Community gebruik je de Foto Optimizer gratis.")}</p>
+            <p className="text-text-secondary text-lg">{prijsTekst("Je betaalt per foto. Hoe meer foto's, hoe lager de prijs per stuk.", `Als lid van de Superhost Community gebruik je de Photo Optimizer gratis, voor maximaal ${PER_MAAND} foto's per maand.`)}</p>
           </div>
           <div className="max-w-sm mx-auto">
             <div className="card p-8 relative border-accent border-2 space-y-1">
@@ -139,7 +142,7 @@ export default async function PhotoOptimizerPage() {
                   <span className="font-semibold text-primary">{prijs}</span>
                 </div>
               ))}
-              <p className="text-xs text-text-secondary text-center pt-3">{prijsTekst("Eenmalige betaling · Geen abonnement · Veilig via Stripe · iDEAL mogelijk", "Alleen voor leden van de Superhost Community, tot 50 foto's per keer")}</p>
+              <p className="text-xs text-text-secondary text-center pt-3">{prijsTekst("Eenmalige betaling · Geen abonnement · Veilig via Stripe · iDEAL mogelijk", `Alleen voor leden van de Superhost Community · maximaal ${PER_MAAND} foto's per maand`)}</p>
               <Link href="/photo-optimizer/starten" className="btn-primary w-full text-center block mt-4">
                 Foto's uploaden →
               </Link>
