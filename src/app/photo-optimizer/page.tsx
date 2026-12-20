@@ -2,13 +2,18 @@ import Link from "next/link";
 import { BoniAvatar } from "@/components/BoniAvatar";
 import { VoorNaSlider } from "@/components/VoorNaSlider";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { prijsTekst } from "@/lib/verkoop";
+import { losseAankopenAan, prijsTekst } from "@/lib/verkoop";
+import { berekenPrijs } from "@/lib/foto-optimizer/pricing";
 import { MembersOnlyLabel } from "@/components/MembersOnlyLabel";
 import { TOOLS_CONFIG } from "@/lib/tools-config";
 
 const PER_MAAND = TOOLS_CONFIG.fotoOptimizer.fotosPerLidPerMaand;
+const euro = (n: number) => `€${n.toFixed(2).replace(".", ",")}`;
 
 export default async function PhotoOptimizerPage() {
+  // Alleen voor leden: de oude prijzen blijven zichtbaar (doorgestreept) als anker.
+  const lidModus = !losseAankopenAan();
+  const waardePerMaand = euro(berekenPrijs(PER_MAAND).totaal);
   const admin = createAdminClient();
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 
@@ -123,26 +128,36 @@ export default async function PhotoOptimizerPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-primary mb-3">Transparante prijs</h2>
-            <p className="text-text-secondary text-lg">{prijsTekst("Je betaalt per foto. Hoe meer foto's, hoe lager de prijs per stuk.", `Als lid van de Superhost Community gebruik je de Photo Optimizer gratis, voor maximaal ${PER_MAAND} foto's per maand.`)}</p>
+            <p className="text-text-secondary text-lg">{prijsTekst("Je betaalt per foto. Hoe meer foto's, hoe lager de prijs per stuk.", `Los betaalde je per foto. Als lid van de Superhost Community krijg je ${PER_MAAND} foto's per maand gratis.`)}</p>
           </div>
           <div className="max-w-sm mx-auto">
             <div className="card p-8 relative border-accent border-2 space-y-1">
               <MembersOnlyLabel />
               <div className="text-5xl text-center mb-4">📷</div>
-              <h3 className="font-display text-2xl font-bold text-primary text-center mb-4">Prijs per foto</h3>
+              <h3 className="font-display text-2xl font-bold text-primary text-center mb-4">{lidModus ? "Normale prijs per foto" : "Prijs per foto"}</h3>
               {[
-                { label: "1–5 foto's", prijs: prijsTekst("€1,49 / foto", "Gratis") },
-                { label: "6–10 foto's", prijs: prijsTekst("€1,29 / foto", "Gratis") },
-                { label: "11–20 foto's", prijs: prijsTekst("€1,09 / foto", "Gratis") },
-                { label: "21–30 foto's", prijs: prijsTekst("€0,89 / foto", "Gratis") },
-                { label: "31–50 foto's", prijs: prijsTekst("€0,75 / foto", "Gratis") },
+                { label: "1–5 foto's", prijs: "€1,49 / foto" },
+                { label: "6–10 foto's", prijs: "€1,29 / foto" },
+                { label: "11–20 foto's", prijs: "€1,09 / foto" },
+                { label: "21–30 foto's", prijs: "€0,89 / foto" },
+                { label: "31–50 foto's", prijs: "€0,75 / foto" },
               ].map(({ label, prijs }) => (
                 <div key={label} className="flex justify-between items-center py-2.5 border-b border-border last:border-0">
                   <span className="text-text-secondary text-sm">{label}</span>
-                  <span className="font-semibold text-primary">{prijs}</span>
+                  {lidModus ? (
+                    <s className="text-text-secondary">{prijs}</s>
+                  ) : (
+                    <span className="font-semibold text-primary">{prijs}</span>
+                  )}
                 </div>
               ))}
-              <p className="text-xs text-text-secondary text-center pt-3">{prijsTekst("Eenmalige betaling · Geen abonnement · Veilig via Stripe · iDEAL mogelijk", `Alleen voor leden van de Superhost Community · maximaal ${PER_MAAND} foto's per maand`)}</p>
+              {lidModus && (
+                <div className="bg-success/10 border border-success/30 rounded-xl p-4 mt-4 text-center" data-test="foto-ledenvoordeel">
+                  <p className="font-display text-xl font-bold text-success">Als lid: {PER_MAAND} foto&apos;s per maand gratis</p>
+                  <p className="text-sm text-text-secondary mt-1">Los zou je voor {PER_MAAND} foto&apos;s {waardePerMaand} betalen. Als lid van de Superhost Community zit het in je lidmaatschap.</p>
+                </div>
+              )}
+              <p className="text-xs text-text-secondary text-center pt-3">{prijsTekst("Eenmalige betaling · Geen abonnement · Veilig via Stripe · iDEAL mogelijk", "Alleen voor leden van de Superhost Community · geen losse aankoop meer mogelijk")}</p>
               <Link href="/photo-optimizer/starten" className="btn-primary w-full text-center block mt-4">
                 Foto's uploaden →
               </Link>
