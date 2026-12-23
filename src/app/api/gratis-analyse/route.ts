@@ -26,20 +26,26 @@ export async function POST(request: Request) {
 
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-    const message = await client.messages.create({
-      model: "claude-sonnet-4-5",
-      max_tokens: 1500,
+    // Claude Sonnet 4.5 is per 30-11-2026 uit de API gehaald. Sonnet 5.6 denkt altijd eerst
+    // (thinking kan niet uit): effort "low" houdt dat kort, en max_tokens heeft ruimte nodig
+    // voor dat denkwerk. SDK 0.30 kent output_config nog niet als type; de API wel.
+    const params = {
+      model: "claude-sonnet-5-6",
+      max_tokens: 4000,
+      output_config: { effort: "low" },
       messages: [
         {
-          role: "user",
+          role: "user" as const,
           content: buildTitelPrompt(titel.trim(), airbnbUrl?.trim(), recensies?.trim(), taal || "nl"),
         },
       ],
-    });
+    };
+    const message = await client.messages.create(params as Anthropic.MessageCreateParamsNonStreaming);
 
-    const content = message.content[0];
-    if (content.type !== "text") {
-      throw new Error("Onverwacht antwoordtype van Claude");
+    // Het antwoord kan met een thinking-blok beginnen: zoek het tekstblok op type.
+    const content = message.content.find((blok) => blok.type === "text");
+    if (!content || content.type !== "text") {
+      throw new Error(`Geen tekst in het antwoord van Claude (stop_reason: ${message.stop_reason})`);
     }
 
     const raw = content.text.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "").trim();
