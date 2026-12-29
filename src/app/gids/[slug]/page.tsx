@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { GIDS_TALEN, GIDS_TITELS, TAAL_NAMEN, type GidsTaal } from "@/lib/gastgids";
+import { GIDS_TALEN, GIDS_TITELS, TAAL_NAMEN, normaliseerUrl, type GidsTaal } from "@/lib/gastgids";
 import { eigenaarIsLid, publiekeGids, qrSvg } from "@/lib/gastgidsen-db";
 import { ledenToolAan } from "@/lib/ledentools";
 import { KopieerKnop, PrintKnop } from "./GidsKnoppen";
@@ -26,19 +26,41 @@ function kiesTaal(beschikbaar: GidsTaal[], gevraagd?: string): GidsTaal {
   return beschikbaar[0];
 }
 
+/** Maakt webadressen in een regel aanklikbaar (alleen http/https). */
+function MetLinks({ tekst }: { tekst: string }) {
+  const delen = tekst.split(/((?:https?:\/\/|www\.)[^\s<>"]+)/gi);
+  return (
+    <>
+      {delen.map((deel, i) => {
+        if (i % 2 === 0) return deel;
+        const schoon = deel.replace(/[.,;:!?)\]]+$/, "");
+        const rest = deel.slice(schoon.length);
+        const url = normaliseerUrl(schoon);
+        if (!url) return deel;
+        return (
+          <span key={i}>
+            <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="text-accent font-semibold underline break-all">{schoon}</a>
+            {rest}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 /** Tekst met regels; regels die met "- " beginnen worden een lijstje. */
 function Tekst({ tekst }: { tekst: string }) {
   const blokken: React.ReactNode[] = [];
   let lijst: string[] = [];
   const sluitLijst = () => {
-    if (lijst.length) blokken.push(<ul key={`l${blokken.length}`} className="list-disc pl-5 space-y-1">{lijst.map((r, i) => <li key={i}>{r}</li>)}</ul>);
+    if (lijst.length) blokken.push(<ul key={`l${blokken.length}`} className="list-disc pl-5 space-y-1">{lijst.map((r, i) => <li key={i}><MetLinks tekst={r} /></li>)}</ul>);
     lijst = [];
   };
   for (const regel of tekst.split("\n")) {
     const r = regel.trim();
     if (/^[-•]\s+/.test(r)) { lijst.push(r.replace(/^[-•]\s+/, "")); continue; }
     sluitLijst();
-    if (r) blokken.push(<p key={`p${blokken.length}`}>{r}</p>);
+    if (r) blokken.push(<p key={`p${blokken.length}`}><MetLinks tekst={r} /></p>);
   }
   sluitLijst();
   return <div className="space-y-2 text-[15px] leading-relaxed text-primary/90">{blokken}</div>;
@@ -68,6 +90,9 @@ export default async function GidsPagina({ params, searchParams }: { params: { s
   const t = GIDS_TITELS[taal];
   const tekst = teksten[taal]!;
   const v = invoer.vast;
+  const links = (invoer.links || [])
+    .map((l) => ({ titel: l.titel, url: normaliseerUrl(l.url) }))
+    .filter((l): l is { titel: string; url: string } => Boolean(l.titel && l.url));
   const qr = await qrSvg(gids.slug);
 
   return (
@@ -125,6 +150,28 @@ export default async function GidsPagina({ params, searchParams }: { params: { s
             <Tekst tekst={s.tekst} />
           </section>
         ))}
+
+        {links.length > 0 && (
+          <section className="card p-5 space-y-3">
+            <h2 className="font-display text-xl text-primary">🔗 {t.links}</h2>
+            <ul className="space-y-2">
+              {links.map((l, i) => (
+                <li key={i}>
+                  <a
+                    href={l.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 hover:border-accent hover:bg-accent/5"
+                  >
+                    <span className="font-semibold text-primary min-w-0 break-words">{l.titel}</span>
+                    <span className="text-accent shrink-0 print:hidden" aria-hidden="true">↗</span>
+                  </a>
+                  <p className="hidden print:block text-xs text-text-secondary break-all mt-1">{l.url}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="card p-5 space-y-2">
           <h2 className="font-display text-xl text-primary">{t.contact}</h2>

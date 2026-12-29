@@ -8,11 +8,15 @@ import {
   GIDS_TITELS,
   KORT_MAX,
   LEGE_INVOER,
+  LINK_TITEL_MAX,
+  LINK_URL_MAX,
+  LINKS_MAX,
   NOTITIE_MAX,
   SECTIES,
   TAAL_NAMEN,
   type GidsInhoud,
   type GidsInvoer,
+  type GidsLink,
   type GidsTaal,
   type Sectie,
 } from "@/lib/gastgids";
@@ -30,6 +34,34 @@ const VAST_VELDEN: { sleutel: keyof GidsInvoer["vast"]; type?: string }[] = [
   { sleutel: "contactNaam" },
   { sleutel: "contactTelefoon", type: "tel" },
 ];
+
+/** Links die de host zelf toevoegt (website, eigen reisgids). Gaan niet naar de AI. */
+function LinksBewerker({ links, onChange, idVoorvoegsel }: { links: GidsLink[]; onChange: (l: GidsLink[]) => void; idVoorvoegsel: string }) {
+  const t = useTranslations("gastgids");
+  const zet = (i: number, veld: keyof GidsLink, w: string) => onChange(links.map((l, j) => (j === i ? { ...l, [veld]: w } : l)));
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-sm font-semibold text-primary mb-1">{t("linksKop")}</legend>
+      <p className="text-xs text-text-secondary">{t("linksHulp")}</p>
+      {links.map((l, i) => (
+        <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_auto] gap-2 items-end">
+          <div className="space-y-1">
+            <label htmlFor={`${idVoorvoegsel}-titel-${i}`} className="text-xs font-semibold text-text-secondary">{t("linkTitel")}</label>
+            <input id={`${idVoorvoegsel}-titel-${i}`} value={l.titel} maxLength={LINK_TITEL_MAX} onChange={(e) => zet(i, "titel", e.target.value)} placeholder={t("plaatshouders.linkTitel")} className="input" />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor={`${idVoorvoegsel}-url-${i}`} className="text-xs font-semibold text-text-secondary">{t("linkUrl")}</label>
+            <input id={`${idVoorvoegsel}-url-${i}`} type="url" inputMode="url" value={l.url} maxLength={LINK_URL_MAX} onChange={(e) => zet(i, "url", e.target.value)} placeholder="https://" className="input" />
+          </div>
+          <button type="button" onClick={() => onChange(links.filter((_, j) => j !== i))} className="text-sm text-danger hover:underline py-2 sm:py-3 text-left sm:text-center" aria-label={t("linkWeg")}>{t("linkWeg")}</button>
+        </div>
+      ))}
+      {links.length < LINKS_MAX && (
+        <button type="button" onClick={() => onChange([...links, { titel: "", url: "" }])} className="btn-secondary text-sm py-2 px-3">{t("linkErbij")}</button>
+      )}
+    </fieldset>
+  );
+}
 
 export function GastgidsTool() {
   const t = useTranslations("gastgids");
@@ -125,6 +157,7 @@ export function GastgidsTool() {
   }
 
   const zetVast = (k: keyof GidsInvoer["vast"], w: string) => setInvoer((i) => ({ ...i, vast: { ...i.vast, [k]: w } }));
+  const zetLinks = (links: GidsLink[]) => setInvoer((i) => ({ ...i, links }));
   const zetNotitie = (k: Sectie, w: string) => setInvoer((i) => ({ ...i, notities: { ...i.notities, [k]: w } }));
   const wisselTaal = (taal: GidsTaal) =>
     setInvoer((i) => ({ ...i, talen: i.talen.includes(taal) ? i.talen.filter((x) => x !== taal) : GIDS_TALEN.filter((x) => x === taal || i.talen.includes(x)) }));
@@ -134,6 +167,8 @@ export function GastgidsTool() {
   // Bewerken van een geopende gids (zonder AI)
   const zetOpenVast = (k: keyof GidsInvoer["vast"], w: string) =>
     setOpen((o) => (o ? { ...o, inhoud: { ...o.inhoud, invoer: { ...o.inhoud.invoer, vast: { ...o.inhoud.invoer.vast, [k]: w } } } } : o));
+  const zetOpenLinks = (links: GidsLink[]) =>
+    setOpen((o) => (o ? { ...o, inhoud: { ...o.inhoud, invoer: { ...o.inhoud.invoer, links } } } : o));
   const zetOpenTekst = (taal: GidsTaal, sleutel: "welkom" | Sectie, w: string) =>
     setOpen((o) => {
       if (!o) return o;
@@ -233,6 +268,8 @@ export function GastgidsTool() {
               ))}
             </fieldset>
 
+            <LinksBewerker links={invoer.links || []} onChange={zetLinks} idVoorvoegsel="n-link" />
+
             <p className="text-xs text-text-secondary">{t("privacy")}</p>
             <div className="flex gap-3">
               <button onClick={() => setScherm(open ? { soort: "gids" } : { soort: "lijst" })} className="btn-secondary">{t("annuleer")}</button>
@@ -274,6 +311,7 @@ export function GastgidsTool() {
                   </div>
                 ))}
               </div>
+              <LinksBewerker links={open.inhoud.invoer.links || []} onChange={zetOpenLinks} idVoorvoegsel="o-link" />
               {open.inhoud.invoer.talen.map((taal) => {
                 const tk = open.inhoud.teksten[taal];
                 if (!tk) return null;

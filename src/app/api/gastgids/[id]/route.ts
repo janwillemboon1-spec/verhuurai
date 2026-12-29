@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { vereisLedentool } from "@/lib/ledentools";
-import { GIDS_TALEN, KORT_MAX, SECTIES, controleerGidsInvoer, type GidsInhoud, type GidsTaal } from "@/lib/gastgids";
+import { GIDS_TALEN, KORT_MAX, SECTIES, controleerGidsInvoer, schoonLinks, type GidsInhoud, type GidsTaal } from "@/lib/gastgids";
 import { eigenGids, gidsUrl, werkGidsBij } from "@/lib/gastgidsen-db";
 
 // GET: één eigen gids. PATCH: teksten en vaste gegevens aanpassen (zonder AI), of offline halen.
@@ -41,6 +41,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
       return NextResponse.json({ ok: true });
     }
     const inhoud = body.inhoud as GidsInhoud | undefined;
+    if (inhoud?.invoer && typeof inhoud.invoer === "object") inhoud.invoer = { ...inhoud.invoer, links: schoonLinks(inhoud.invoer.links) };
     if (!geldigeInhoud(inhoud)) return NextResponse.json({ fout: "ongeldig" }, { status: 400 });
     // Alleen talen bewaren die de gids heeft
     const teksten = Object.fromEntries(inhoud.invoer.talen.filter((t) => inhoud.teksten[t]).map((t) => [t, inhoud.teksten[t]]));

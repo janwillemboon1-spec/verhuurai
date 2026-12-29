@@ -178,7 +178,7 @@
   },
   "gastgids": {
     "titel": "Gastgids",
-    "kaartTekst": "Maak in een paar minuten een nette gastgids met QR-code: wifi, inchecken, huisregels en tips. Ook in het Engels en Duits.",
+    "kaartTekst": "Maak in een paar minuten een nette gastgids met QR-code: wifi, inchecken, huisregels en tips. Ook in het Engels, Duits en Spaans.",
     "intro": "Vul in wat je gasten moeten weten. Boni maakt er een nette gids van, in de talen die jij kiest. Je krijgt een link en een QR-code om in je woning te leggen.",
     "beta": "Bèta",
     "betaTekst": "Dit is een bètaversie van de gastgids. Er komen binnenkort uitbreidingen bij.",
@@ -217,7 +217,8 @@
       "praktisch": "afval scheiden, container achter het huis; thermostaat in de gang",
       "vertrek": "vaatwasser aan, handdoeken in badkamer laten liggen, sleutel terug in kastje",
       "tips": "bakker De Korenschoof om de hoek, strandtent Paal 9, fietsverhuur bij het station",
-      "noodgeval": "huisarts Dorpsstraat 4 (tel. in het rode mapje), apotheek naast de Albert Heijn"
+      "noodgeval": "huisarts Dorpsstraat 4 (tel. in het rode mapje), apotheek naast de Albert Heijn",
+      "linkTitel": "Bijvoorbeeld: Mijn reisgids voor Altea"
     },
     "privacy": "Iedereen met de link of QR-code kan de gids zien. Zet er niets in wat niet voor gasten bedoeld is, zoals een code die je per gast wisselt.",
     "annuleer": "Annuleren",
@@ -250,8 +251,15 @@
       "ongeldig": "Er ging iets mis met je invoer. Probeer het opnieuw.",
       "nietGevonden": "Deze gids bestaat niet (meer).",
       "geweigerd": "Boni kon van deze notities geen gids maken. Pas ze aan en probeer het opnieuw.",
-      "mislukt": "Het lukte even niet. Probeer het over een minuut opnieuw."
-    }
+      "mislukt": "Het lukte even niet. Probeer het over een minuut opnieuw.",
+      "links": "Controleer je links: elke link heeft een titel en een geldig webadres (https://…) nodig. Maximaal 10 links."
+    },
+    "linksKop": "Links (optioneel)",
+    "linksHulp": "Bijvoorbeeld je eigen reisgids, de website van een restaurant of een fietsroute. Gasten kunnen erop klikken. De titel komt precies zo in de gids, in elke taal.",
+    "linkTitel": "Titel",
+    "linkUrl": "Webadres",
+    "linkWeg": "Verwijder",
+    "linkErbij": "+ Link toevoegen"
   },
   "prijsplan": {
     "titel": "Zo zet je dit in Airbnb",
@@ -365,7 +373,7 @@
     },
     "gastgids": {
       "titel": "Gastgids",
-      "tekst": "Maak in een paar minuten een nette gastgids met QR-code: wifi, inchecken, huisregels en tips. Ook in het Engels en Duits.",
+      "tekst": "Maak in een paar minuten een nette gastgids met QR-code: wifi, inchecken, huisregels en tips. Ook in het Engels, Duits en Spaans.",
       "kort": "Wifi, inchecken en huisregels"
     },
     "prijsplan": {

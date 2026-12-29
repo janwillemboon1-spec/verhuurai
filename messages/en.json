@@ -178,7 +178,7 @@
   },
   "gastgids": {
     "titel": "Guest guide",
-    "kaartTekst": "Create a tidy guest guide with QR code in minutes: wifi, check-in, house rules and tips. Also in English and German.",
+    "kaartTekst": "Create a tidy guest guide with QR code in minutes: wifi, check-in, house rules and tips. Also in English, German and Spanish.",
     "intro": "Fill in what your guests need to know. Boni turns it into a tidy guide in the languages you choose. You get a link and a QR code to place in your home.",
     "beta": "Beta",
     "betaTekst": "This is a beta version of the guest guide. More features are coming soon.",
@@ -217,7 +217,8 @@
       "praktisch": "separate the waste, bin behind the house; thermostat in the hallway",
       "vertrek": "start the dishwasher, leave towels in the bathroom, key back in the box",
       "tips": "bakery around the corner, beach bar Paal 9, bike rental at the station",
-      "noodgeval": "GP at Dorpsstraat 4 (phone in the red folder), pharmacy next to the supermarket"
+      "noodgeval": "GP at Dorpsstraat 4 (phone in the red folder), pharmacy next to the supermarket",
+      "linkTitel": "For example: My travel guide to Altea"
     },
     "privacy": "Anyone with the link or QR code can see the guide. Do not add anything that is not meant for guests, such as a code you change per guest.",
     "annuleer": "Cancel",
@@ -250,8 +251,15 @@
       "ongeldig": "Something went wrong with your input. Please try again.",
       "nietGevonden": "This guide does not exist (anymore).",
       "geweigerd": "Boni could not create a guide from these notes. Change them and try again.",
-      "mislukt": "That did not work. Please try again in a minute."
-    }
+      "mislukt": "That did not work. Please try again in a minute.",
+      "links": "Check your links: each link needs a title and a valid web address (https://…). Up to 10 links."
+    },
+    "linksKop": "Links (optional)",
+    "linksHulp": "For example your own travel guide, a restaurant's website or a cycling route. Guests can click them. The title appears in the guide exactly as you type it, in every language.",
+    "linkTitel": "Title",
+    "linkUrl": "Web address",
+    "linkWeg": "Remove",
+    "linkErbij": "+ Add link"
   },
   "prijsplan": {
     "titel": "How to set this up in Airbnb",
@@ -365,7 +373,7 @@
     },
     "gastgids": {
       "titel": "Guest guide",
-      "tekst": "Create a tidy guest guide with QR code in minutes: wifi, check-in, house rules and tips. Also in English and German.",
+      "tekst": "Create a tidy guest guide with QR code in minutes: wifi, check-in, house rules and tips. Also in English, German and Spanish.",
       "kort": "Wifi, check-in and house rules"
     },
     "prijsplan": {

@@ -6,6 +6,7 @@ import {
   bouwGidsBericht,
   controleerGidsInvoer,
   gidsSchema,
+  schoonLinks,
   schoonTeksten,
   type GidsInvoer,
 } from "@/lib/gastgids";
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ fout: "ongeldig" }, { status: 400 });
   }
-  const invoer = body.invoer;
+  const invoer = body.invoer && typeof body.invoer === "object" ? { ...body.invoer, links: schoonLinks(body.invoer.links) } : undefined;
   const fout = controleerGidsInvoer(invoer);
   if (fout || !invoer) return NextResponse.json({ fout: fout || "ongeldig" }, { status: 400 });
 
